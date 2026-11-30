@@ -12,6 +12,18 @@ DEFAULT_PROMPT = (
 )
 
 
+def load_sdxl(device: torch.device):
+    from diffusers import StableDiffusionXLPipeline
+
+    weights = {"torch_dtype": torch.float32}
+    if device.type == "cuda":
+        weights = {"torch_dtype": torch.float16, "variant": "fp16"}
+
+    return StableDiffusionXLPipeline.from_pretrained(
+        MODEL_ID, use_safetensors=True, add_watermarker=False, **weights
+    ).to(device)
+
+
 def generate_image(
     prompt: str,
     width: int,
@@ -21,16 +33,7 @@ def generate_image(
     guidance: float,
     device: torch.device,
 ) -> Image.Image:
-    from diffusers import StableDiffusionXLPipeline
-
-    weights = {"torch_dtype": torch.float32}
-    if device.type == "cuda":
-        weights = {"torch_dtype": torch.float16, "variant": "fp16"}
-
-    pipeline = StableDiffusionXLPipeline.from_pretrained(
-        MODEL_ID, use_safetensors=True, add_watermarker=False, **weights
-    ).to(device)
-
+    pipeline = load_sdxl(device)
     generator = torch.Generator(device="cpu").manual_seed(seed)
     with torch.inference_mode():
         return pipeline(

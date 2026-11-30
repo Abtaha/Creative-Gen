@@ -103,3 +103,27 @@ Each pose has its own directory.
 On the 1024 × 1024 station, source-pose reprojection reproduced the saved RGB and depth exactly. Processed visibility at +0.5, +1, +2 and +4 m was 99.35%, 97.91%, 92.41% and 77.37%. At +4 m, the ceiling lights and floor showed pronounced sampling gaps, and column boundaries exposed disocclusions. Yaw revealed bands of missing content at the sides of the frame.
 
 The test command above also exercises novel-view reprojection, camera motion and interpolation, z-order, clipping, empty scenes, and splatting around depth discontinuities. The CPU/CUDA parity test runs when CUDA is available.
+
+## Phase 3 · Geometry-conditioned masked diffusion
+
+Reuse a Phase 1 output directory containing `scene.ply`, `rgb.png`, and `run.json`. The sweep rerasterizes each pose and resolution through the Phase 2 renderer. It uses the saved architectural prompt when available and tests a separate cathedral-like prompt on the same translated-yaw pose.
+
+```sh
+python phase3.py --source outputs/station-cuda --output-dir outputs/phase3 --device cuda
+
+# Run one 1024 × 1024 case with custom mask and inference settings.
+python phase3.py --source outputs/station-cuda --output-dir outputs/phase3-custom \
+  --case translated_yaw_1024 --dilation 8 --feather 4 --seed 7 --steps 30
+```
+
+The default sweep renders the +2 m and +4 m forward views, both ±5° yaw views, a +1.25 m lateral view, and a combined pose (+0.75 m forward, +0.55 m lateral, +8° yaw). It rerasterizes each at 1024 and 512 using pixel-center-aware scaled intrinsics. Other cases compare dilation radii 0, 4, 8, and 16, seeds 7, 42, and 123, and 15, 30, and 45 denoising steps. The default seed is repeated for a same-backend reproducibility check.
+
+The mask retains three disjoint geometric categories. Direct raster hits are the highest-confidence samples in the existing reconstruction. Splat fills remain lower-confidence, and unknown pixels are candidates for RGB completion. A depth-consistent neighborhood average can fill near-isolated RGB pinholes. Dilation extends only coherent missing regions and excludes direct raster hits. Feathering weights the low-confidence expansion collar while unresolved pixels receive full generation opacity. `generation_mask.png` and `feather_alpha.png` define the RGB edit independently of the original geometry masks.
+
+The masked denoiser reuses one SDXL Base pipeline and caches text conditioning by prompt and resolution. The VAE encodes the context deterministically. The denoiser uses SDXL's pooled text embeddings, size conditioning, classifier-free guidance, and the checkpoint's Euler scheduler. A fixed Gaussian noise tensor produces the reference latent at every scheduler level. Fully known latent patches receive the re-noised source after each step and the clean source after the final step. Mixed patches retain a fractional amount of source conditioning. Pixel-space compositing gives exact preservation outside the generation mask.
+
+Each experiment saves the original image, reprojected RGB, diffusion context, decoded RGB, final composite, preserved-region difference, and original and processed masks. `depth.npy` includes the renderer's low-confidence splat depths. `raw_geometry_depth.npy` contains only direct-hit depths and is the appropriate depth input for future geometry alignment. RGB pinholes and SDXL completions carry no new depth observations. `metrics.csv` reports geometric and generation coverage, preservation errors, completion time after loading, and peak allocated CUDA memory including model weights. The contact sheets compare the resolutions, prompt and inference settings, and forward-view dilation sweep.
+
+In `preservation_diff.png`, black means zero difference from the diffusion context outside the generation mask. The context includes the explicitly marked classical RGB fills. The report also measures preservation against the original reprojection on visible pixels outside the mask and on all direct raster hits. The companion tests exercise preservation, mask extremes and latent sizing, deterministic seeds, geometry support, and reference-noise alignment with Euler timesteps. They use the real scheduler with lightweight VAE and UNet fixtures.
+
+On the A100, the 25-case sweep reproduced the repeated seed byte-for-byte. Every case preserved protected pixels exactly. The native combined view generated a plausible edge column, and the cathedral prompt introduced a ribbed arch at that edge. Several 512-pixel completions introduced bright strips with inconsistent lighting, while 512-pixel rerasterization of forward poses removed most sampling holes before diffusion.

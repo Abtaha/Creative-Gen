@@ -62,11 +62,7 @@ def make_video(
     original = reference.intrinsics
     width = args.video_width or (original.width + original.width % 2)
     height = max(2, round(width * original.height / original.width / 2) * 2)
-    sx, sy = width / original.width, height / original.height
-    intrinsics = Intrinsics(
-        width, height, original.fx * sx, original.fy * sy,
-        (original.cx + 0.5) * sx - 0.5, (original.cy + 0.5) * sy - 0.5,
-    )
+    intrinsics = original.resized(width, height)
     reference = replace(reference, intrinsics=intrinsics)
     trajectory = interpolate(Motion(), Motion(*args.video_end), args.video_frames)
     destination = args.output_dir / "forward.mp4"

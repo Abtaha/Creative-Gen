@@ -30,6 +30,16 @@ class Intrinsics:
         focal = width / (2 * math.tan(math.radians(fov_degrees) / 2))
         return cls(width, height, focal, focal, (width - 1) / 2, (height - 1) / 2)
 
+    def resized(self, width: int, height: int) -> "Intrinsics":
+        """Scale intrinsics to a new sampling grid while retaining the field of view."""
+        if width < 1 or height < 1:
+            raise ValueError("Image dimensions must be positive.")
+        sx, sy = width / self.width, height / self.height
+        return Intrinsics(
+            width, height, self.fx * sx, self.fy * sy,
+            (self.cx + 0.5) * sx - 0.5, (self.cy + 0.5) * sy - 0.5,
+        )
+
 
 @dataclass(frozen=True)
 class Camera:
