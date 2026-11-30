@@ -68,3 +68,38 @@ python -m unittest discover -s tests -v
 ```
 
 The synthetic tests run without model weights or a graphics window. They cover projection and backprojection, a rotated and translated camera, frustum masking, RGB/depth alignment, and filtering before point sampling.
+
+## Phase 2 · Novel views and visibility
+
+Render from an existing Phase 1 run directory containing `scene.ply`, `depth.npy`, and `run.json`. The command uses the saved point geometry, intrinsics, and reference pose. The original depth map is used for a reprojection check. The renderer uses PyTorch independently of Open3D, Blender, and the pretrained models. FFmpeg with libx264 is required for the MP4.
+
+```sh
+python phase2.py --source outputs/station-cuda --output-dir outputs/phase2
+
+# Add custom views using forward metres, lateral metres, and yaw degrees.
+python phase2.py --source outputs/station-cuda --output-dir outputs/custom-views \
+  --pose 0.8 -0.2 -3 --pose 1.5 0.2 3 --splat-radius 1 --no-video
+```
+
+The default stills cover the source pose, forward moves of 0.5, 1, 2 and 4 m, lateral moves of ±0.25 m, and yaw of ±5°. The video contains 96 evenly spaced poses from 0 to +4 m at 24 fps. Its width defaults to the source width rounded up to even. Use `--video-end FORWARD_M LATERAL_M YAW_DEG` to change the path, and `--video-width`, `--video-frames`, or `--fps` to change sampling. The CLI selects CUDA when available and otherwise uses CPU. Use `--device cpu` or `--device cuda` to choose explicitly.
+
+The renderer accepts any rigid camera-to-world pose in a `Camera`. CLI translations use the reference camera's +Z for forward and +X for lateral. Positive yaw rotates the viewing direction toward +X about local +Y (down). The target camera-to-world matrix is the reference pose multiplied by the local rigid transform. The trajectory interpolates translation linearly and yaw along the shortest angular arc.
+
+Rasterization projects each in-frame point to its nearest pixel center. A z-buffer selects the smallest positive camera-axis Z and uses input point order for exact ties. With splatting enabled, morphological closing proposes small holes. Filling requires direct samples on opposite sides within a circular pixel footprint and a depth range no greater than `--depth-tolerance` times the nearest sample. The nearest sample contributes color and depth. Direct samples stay fixed. Set `--splat-radius 0` for direct z-buffering, or adjust the default radius of one pixel and relative depth tolerance of 0.05.
+
+Each pose has its own directory.
+
+| File | Contents |
+| --- | --- |
+| `rgb.png` | sRGB render, with unknown pixels black |
+| `depth.npy` | Camera-axis depth in meters, with NaN at unknown pixels |
+| `raw_coverage.png` | Boolean direct-hit mask, stored as 0/255 |
+| `visibility.png` | Boolean mask of direct hits and accepted fills, stored as 0/255 |
+| `unknown.png` | Boolean complement of visibility, stored as 0/255 |
+| `overlay.png` | Cyan for accepted fills and magenta for unknown pixels |
+
+`coverage.csv` records coverage fractions for the still poses. `render.json` records their transforms and the reference depth comparison. `video.json` records motion and coverage for every video frame. The depth-aware fills are local estimates. Larger viewpoint changes expose missing geometry around occlusion boundaries, and even a one-pixel gap can represent a true disocclusion. Nearest-pixel rasterization can produce grid patterns that shift between frames.
+
+On the 1024 × 1024 station, source-pose reprojection reproduced the saved RGB and depth exactly. Processed visibility at +0.5, +1, +2 and +4 m was 99.35%, 97.91%, 92.41% and 77.37%. At +4 m, the ceiling lights and floor showed pronounced sampling gaps, and column boundaries exposed disocclusions. Yaw revealed bands of missing content at the sides of the frame.
+
+The test command above also exercises novel-view reprojection, camera motion and interpolation, z-order, clipping, empty scenes, and splatting around depth discontinuities. The CPU/CUDA parity test runs when CUDA is available.
