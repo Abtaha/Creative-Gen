@@ -9,8 +9,8 @@ from scene import PointCloud
 
 
 def to_open3d(cloud: PointCloud) -> o3d.geometry.PointCloud:
-    positions = cloud.positions.detach().to(device="cpu", dtype=torch.float64)
-    colors = cloud.colors.detach().to(device="cpu", dtype=torch.float64) / 255
+    positions = cloud.positions.detach().cpu().double()
+    colors = cloud.colors.detach().cpu().double() / 255
     result = o3d.geometry.PointCloud()
     result.points = o3d.utility.Vector3dVector(positions.numpy())
     result.colors = o3d.utility.Vector3dVector(colors.numpy())
