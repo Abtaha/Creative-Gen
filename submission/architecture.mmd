@@ -1,0 +1,19 @@
+flowchart LR
+    P["Authored prompt + seed"] --> S["SDXL Base RGB"]
+    S --> D["Depth Anything V2"]
+    D --> B["RGB-D backprojection"]
+    S --> B
+    B --> W["Persistent colored world"]
+    W --> R["Target camera + z-buffer"]
+    R --> M["Direct, splat and unknown masks"]
+    M --> K{"Safe overlap and meaningful gap?"}
+    K -- no --> T["Skip, shorten or reject pose"]
+    K -- yes --> I["Masked SDXL denoising + exact RGB composite"]
+    E["Distance schedule + cached SDXL embeddings"] --> I
+    I --> A["Monocular depth + held-out alignment"]
+    R --> A
+    A --> F["Unknown-only lift + prior-view/voxel checks"]
+    F -- accepted --> W
+    F -- rejected --> T
+    W --> G["Blender sphere instances + dense camera path"]
+    G --> V["Film and world-growth animation"]

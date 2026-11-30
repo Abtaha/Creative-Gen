@@ -1,8 +1,10 @@
 # Stations That Never Existed
 
-KAIST AIC313 CreativeGen · Phase 1
+KAIST AIC313 CreativeGen · Fall 2026
 
-Generate a fictional subway station with SDXL Base or load an existing image. Depth Anything V2 estimates indoor metric depth, PyTorch reconstructs a colored point cloud, and Open3D lets you orbit the scene and export it to Blender.
+Generate a fictional subway station with SDXL Base, lift it into a persistent point world, and expand it from selected novel camera poses. Distance-based SDXL conditioning introduces new architectural forms as the camera moves. The final Blender film renders the stored world as shaded colored spheres.
+
+The minimal run begins with the seed-image command in **Submission reproduction**, expands along `configs/minimal.json`, and renders one calibrated sphere frame. The full run uses `configs/full.json` and `render_film.py`. The [report draft](submission/report.md) and [measured results](submission/results.md) describe the verified runs.
 
 ## Setup
 
@@ -138,3 +140,118 @@ python phase4.py --source outputs/station-cuda --phase3 outputs/phase3 \
 This command evaluates three independent completions against the initial reconstruction. Fit support consists of direct raster hits outside the generation mask. Spatial blocks are held out before fitting. The comparison includes raw metric depth, scale-only, affine depth, and affine inverse depth. Huber-style reweighting reduces the influence of outliers. Selection requires plausible positive output depths, conditioned fitting support, acceptable held-out residuals, and an improvement over simpler valid models.
 
 Fusion lifts only dense portions of the original unknown mask that were edited by diffusion. It removes depth-edge candidates, validates all retained prior observations, and keeps at most one new candidate per free voxel. Prior points retain their positions and colors. Each output saves aligned and raw prediction depth, residuals, acceptance masks, diagnostic reprojections, a colored PLY, and an NPZ with per-point keyframe, provenance, confidence, estimated spacing and optional normals. Confidence is a heuristic based on held-out fit quality. The overlap reference is the existing estimated reconstruction.
+
+## Phases 5 and 6 · Recursive exploration and semantic drift
+
+```sh
+# Reproducible three-keyframe run with a fixed prompt.
+python world.py --source outputs/station-cuda --output-dir outputs/world-minimal \
+  --config configs/minimal.json --device cuda
+
+# Full spatial conditioning run using the subway, Gothic cathedral and warehouse sequence.
+python world.py --source outputs/station-cuda --output-dir outputs/world-full \
+  --config configs/full.json --conditioning smoothstep --device cuda
+
+# Continue a run after interruption using its original arguments and --resume.
+python world.py --source outputs/station-cuda --output-dir outputs/world-full \
+  --config configs/full.json --conditioning smoothstep --device cuda --resume
+```
+
+The waypoint triples give forward meters, lateral meters, and yaw degrees in the reference camera. Use explicit waypoints in a JSON configuration or `--path straight`, `--path gradual_yaw`, `--path turn`, or `--path lateral`. The planner checks segment clearance against established point samples. It tests overlap and meaningful disocclusion coverage, halves problematic advances, skips viewpoints that need no generation, and retries unsuccessful alignments within a configurable bound. The seed for waypoint `i` and retry `j` is `base_seed + 1000*i + j`. A failed keyframe never switches the authoritative scene checkpoint. SDXL and Depth Anything are each loaded once per execution. SDXL uses fp16 on CUDA with the VAE and geometric operations in float32 or float64 as appropriate.
+
+The world JSON accepts `max_generated`, `min_unknown`, `max_unknown`, `min_raw`, `retries`, `voxel`, `point_budget`, `steps`, and optional `dilation`, `feather`, `clearance`, and `min_gain`. The unknown threshold is applied to coherent missing areas. Raw unresolved coverage can be larger because it includes dispersed point-sampling holes.
+
+`--conditioning` accepts constant, abrupt, linear, smoothstep, and spherical. `--sequence A` is subway → Gothic cathedral → warehouse. Sequence B is subway → flooded concrete atrium → futuristic terminal. Sequence C is railway platform → industrial cavern → organic alien architecture. Customize endpoints with `"prompts": [[0, "first prompt"], [1.8, "second prompt"], [4.0, "third prompt"]]` or set `semantic_distances` for a built-in sequence. Distances are cumulative translation in meters. Stationary yaw does not advance the schedule. The code caches endpoint embeddings, interpolates the positive token and pooled tensors, and keeps the unconditional and size conditioning fixed.
+
+```sh
+for mode in abrupt linear smoothstep; do
+  python world.py --source outputs/station-cuda --output-dir "outputs/semantic-$mode" \
+    --config configs/minimal.json --conditioning "$mode" --device cuda
+done
+python world.py --source outputs/station-cuda --output-dir outputs/world-no-expansion \
+  --config configs/minimal.json --device cuda --no-expansion
+python ablation.py --case outputs/phase3/translated_yaw_1024 \
+  --output outputs/ablation-independent --device cuda
+python world_video.py --input outputs/world-minimal --output outputs/world-minimal/paired.mp4
+python world_video.py --input outputs/world-minimal --output outputs/world-minimal/growth.mp4 --mode growth
+```
+
+The paired video uses the same accepted path for the original and expanded worlds. The growth video uses the saved checkpoint available at each stage. The independent-image control is an explicit ablation that never contributes points to the main scene. For a single Phase 4 before/after video, pass the corresponding case as `--input` and its Phase 1 and Phase 3 directories as `--source` and `--phase3`.
+
+## Phase 7 · Headless Blender artwork
+
+Use a Blender executable or a separate Python installation with Blender's `bpy` package and NumPy. The verified renderer used Blender 5.2.5, CPython 3.13 and CPU Cycles on Apple Silicon. Install FFmpeg on the render machine.
+
+```sh
+# First calibrated frame without a movie.
+blender -b --python blender_spheres.py -- --world outputs/world-minimal \
+  --output outputs/sphere-smoke --width 320 --points 25000 \
+  --seconds 1 --fps 1 --samples 4 --no-video
+
+# Full 32-second master from a single persistent world.
+python render_film.py --blender blender --world outputs/world-full --output outputs/final-film
+
+# Switch the command above from --blender to --python for an interpreter with bpy.
+```
+
+The renderer converts world and optical axes separately and verifies Blender projection against known pinhole samples. Presets archive, porcelain, memory, and infrastructure vary palette, lighting, and materials. `--points` and `--voxel` control deterministic sampling. Sphere radii use point spacing, confidence, and provenance, independent of the viewing camera. `--uniform` uses a constant radius for the ablation. `--growth` reveals generation IDs by scaling newly visible points in over the camera path. `--shot orbit` and `--roll` select an exterior view or a controlled roll. Rerun the same renderer command to resume saved PNG frames. FFmpeg assembles the footage without generating any image frames.
+
+## Submission reproduction
+
+On the verified CUDA machine, PyTorch 2.6.0+cu124 ran on a 20 GB A100 vGPU. Install the appropriate PyTorch CUDA wheel for the host and use `pip install -r requirements.txt -c constraints-cuda.txt` for experiment package versions. The first checkpoint fetch needs about 7 GiB. Keep additional free space for persistent snapshots and PNG sequences. In the measured full run, peak CUDA allocation stayed below 11 GiB, and late fit errors rose as the camera turned away from the original observations. Blender render time depends on ray samples, sphere count, and resolution. CPU rendering is independent of the generative CUDA worker.
+
+For the seed image, use `python main.py --device cuda --seed 42 --steps 30 --guidance 7 --no-view --output-dir outputs/station-cuda`, then use the Phase 5 minimal configuration and the Phase 7 first-frame command. For the complete evaluation, use the Phase 2–6 commands and the three-shot Blender master. `python report_assets.py` builds evidence figures from the saved outputs. Use the same terminal camera and Blender settings for the uniform and provenance-aware ablation, with `--start-fraction 1` and `--points 55000`.
+
+```text
+outputs/
+  station-cuda/                 RGB, axial depth, camera calibration, initial PLY
+  phase2/                       novel-view rasterization and coverage diagnostics
+  phase3/                       masked completions, original masks, metrics, contact sheets
+  phase4/                       alignment and single-step fusion measurements
+  world-minimal/, world-full/   checkpoints, world trajectory, final NPZ and PLY
+  semantic-*/                   matched conditioning ablation runs
+  final-film/                   separate shots, saved PNG frames, and stations.mp4
+  submission/                   rebuilt figures
+```
+
+See the [report draft](submission/report.md), [results](submission/results.md), [architecture](submission/architecture.svg), [poster copy](submission/poster.md), and [presentation scripts](submission/presentation.md). Results describe a single seed station, monocular estimated depth, and a constrained camera path. Novel views can reveal floating or thin surfaces, uneven sampling, and lighting seams. Protected reprojected RGB is retained by construction. Semantic conditioning changes continuously along the path, while architecture is committed at discrete, irregular keyframes.
+
+SDXL Base is distributed under CreativeML Open RAIL++-M. The exact Depth Anything V2 metric Transformers model card is linked below. Its upstream Metric Hypersim Small checkpoint is listed as Apache-2.0. The repository downloads both weights at runtime. [SDXL model card](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) · [Depth Anything Transformers checkpoint](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf) · [Upstream metric checkpoint](https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small)
+
+The fresh smoke test uses a smaller source and stops after one verified fusion. It runs from authored prompt to a headless sphere frame.
+
+```sh
+python main.py --device cuda --width 512 --height 512 --steps 15 --seed 42 \
+  --no-view --output-dir outputs/smoke-source
+python world.py --source outputs/smoke-source --output-dir outputs/smoke-world \
+  --config configs/smoke.json --device cuda
+blender -b --python blender_spheres.py -- --world outputs/smoke-world \
+  --output outputs/smoke-blender --width 192 --points 12000 --seconds 1 \
+  --fps 1 --samples 2 --start-fraction 1 --no-video
+```
+
+To reproduce the additional sequence trials, run the minimal world command with `--conditioning smoothstep --sequence B` and `--conditioning smoothstep --sequence C` into `outputs/sequence-B` and `outputs/sequence-C` respectively.
+
+The extended constant-prompt control uses `configs/full.json` with the default conditioning and output directory `outputs/world-full-constant`. Keep the same source seed and planned trajectory for the smoothstep run. Adaptive steps and accepted keyframes can diverge.
+
+To rebuild the artwork comparisons used in the report:
+
+```sh
+for count in 25000 55000 90000; do
+  blender -b --python blender_spheres.py -- --world outputs/world-minimal \
+    --output "outputs/benchmark-$count" --width 384 --points "$count" \
+    --seconds 1 --fps 1 --samples 4 --sphere-scale 0.85 --subdivisions 2 \
+    --preset archive --start-fraction 1 --no-video
+done
+blender -b --python blender_spheres.py -- --world outputs/world-minimal \
+  --output outputs/spheres-uniform --width 384 --points 55000 \
+  --seconds 1 --fps 1 --samples 4 --sphere-scale 0.85 --subdivisions 2 \
+  --preset archive --start-fraction 1 --uniform --no-video
+for style in archive porcelain memory; do
+  blender -b --python blender_spheres.py -- --world outputs/world-full \
+    --output "outputs/still-$style" --width 768 --points 95000 \
+    --seconds 1 --fps 1 --samples 12 --sphere-scale 0.90 --subdivisions 2 \
+    --preset "$style" --start-fraction 0.47 --no-video
+done
+python report_assets.py
+```

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from camera import Camera, Intrinsics
 from diffusion_mask import prepare_mask
@@ -105,16 +105,17 @@ def export(directory: Path, original: Image.Image, view, masks, completion) -> d
     }
 
 
-def contact_sheet(path: Path, rows: list[list[tuple[str, Path]]]) -> None:
+def contact_sheet(path: Path, rows: list[list[tuple[str, Path]]], *, tile: int = 250) -> None:
     """Combine experiment PNGs in a compact comparison sheet."""
-    tile, label_height = 250, 24
+    label_height = round(tile * 24 / 250)
     cols = max(map(len, rows))
     sheet = Image.new("RGB", (tile * cols, (tile + label_height) * len(rows)), "#17191c")
     draw = ImageDraw.Draw(sheet)
+    font = ImageFont.load_default(size=round(tile * 11 / 250)) if tile > 250 else None
     for y, row in enumerate(rows):
         for x, (label, image_path) in enumerate(row):
             top, left = y * (tile + label_height), x * tile
-            draw.text((left + 5, top + 5), label, fill="white")
+            draw.text((left + 5, top + 5), label, fill="white", font=font)
             with Image.open(image_path) as image:
                 image.thumbnail((tile, tile), Image.Resampling.LANCZOS)
                 sheet.paste(image.convert("RGB"), (left, top + label_height))
