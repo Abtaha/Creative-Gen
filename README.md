@@ -127,3 +127,14 @@ Each experiment saves the original image, reprojected RGB, diffusion context, de
 In `preservation_diff.png`, black means zero difference from the diffusion context outside the generation mask. The context includes the explicitly marked classical RGB fills. The report also measures preservation against the original reprojection on visible pixels outside the mask and on all direct raster hits. The companion tests exercise preservation, mask extremes and latent sizing, deterministic seeds, geometry support, and reference-noise alignment with Euler timesteps. They use the real scheduler with lightweight VAE and UNet fixtures.
 
 On the A100, the 25-case sweep reproduced the repeated seed byte-for-byte. Every case preserved protected pixels exactly. The native combined view generated a plausible edge column, and the cathedral prompt introduced a ribbed arch at that edge. Several 512-pixel completions introduced bright strips with inconsistent lighting, while 512-pixel rerasterization of forward poses removed most sampling holes before diffusion.
+
+## Phase 4 · Depth alignment and fusion
+
+```sh
+python phase4.py --source outputs/station-cuda --phase3 outputs/phase3 \
+  --output-dir outputs/phase4 --device cuda
+```
+
+This command evaluates three independent completions against the initial reconstruction. Fit support consists of direct raster hits outside the generation mask. Spatial blocks are held out before fitting. The comparison includes raw metric depth, scale-only, affine depth, and affine inverse depth. Huber-style reweighting reduces the influence of outliers. Selection requires plausible positive output depths, conditioned fitting support, acceptable held-out residuals, and an improvement over simpler valid models.
+
+Fusion lifts only dense portions of the original unknown mask that were edited by diffusion. It removes depth-edge candidates, validates all retained prior observations, and keeps at most one new candidate per free voxel. Prior points retain their positions and colors. Each output saves aligned and raw prediction depth, residuals, acceptance masks, diagnostic reprojections, a colored PLY, and an NPZ with per-point keyframe, provenance, confidence, estimated spacing and optional normals. Confidence is a heuristic based on held-out fit quality. The overlap reference is the existing estimated reconstruction.
