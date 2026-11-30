@@ -207,6 +207,24 @@ python render_film.py --blender blender --world outputs/world-full \
 
 The cut is 22 seconds at 512 × 288. The glazed close-up uses at least ten render samples so the specular highlights stay legible. Rerunning the command resumes saved frames.
 
+### Endless platform loop
+
+This alternate artwork tiles a procedural station bay with a relief panel sampled from the saved station point cloud. Rails, arches, and light fixtures repeat every ten meters. The spiral version twists the tunnel by 43° per bay and gives the camera the same translation and rotation over one cycle. The lighting and camera sway also return to their starting phase. The clip omits the duplicated virtual endpoint, and the corridor extends past the camera's clipping distance.
+
+```sh
+blender -b --python station_loop.py -- --world outputs/world-full \
+  --output outputs/endless-station --twist 43 --samples 8
+```
+
+The command creates an eight-second loop, a two-cycle video for checking the join, and start and virtual endpoint stills. Cycles sampling and denoising can produce small differences between the two stills. Use `--proof` to render only the three inspection stills and `--twist 0` for the straight corridor. Rendered frames are kept for resuming an interrupted run.
+
+An FFmpeg build with WebP support can also export an automatically repeating image preview.
+
+```sh
+ffmpeg -i outputs/endless-station/loop.mp4 -vf 'fps=12,scale=480:-2' \
+  -c:v libwebp_anim -q:v 72 -loop 0 outputs/endless-station/endless.webp
+```
+
 ## Submission reproduction
 
 On the verified CUDA machine, PyTorch 2.6.0+cu124 ran on a 20 GB A100 vGPU. Install the appropriate PyTorch CUDA wheel for the host and use `pip install -r requirements.txt -c constraints-cuda.txt` for experiment package versions. The first checkpoint fetch needs about 7 GiB. Keep additional free space for persistent snapshots and PNG sequences. In the measured full run, peak CUDA allocation stayed below 11 GiB, and late fit errors rose as the camera turned away from the original observations. Blender render time depends on ray samples, sphere count, and resolution. CPU rendering is independent of the generative CUDA worker.

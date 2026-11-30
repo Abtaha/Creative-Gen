@@ -120,6 +120,8 @@ def build_geometry(arrays, population, args, style):
     attribute(mesh, "sphere_color", np.column_stack((colors, np.ones(len(colors)))), "FLOAT_COLOR", "color")
     attribute(mesh, "radius_m", radii)
     attribute(mesh, "generation", arrays["keyframe"])
+    if "rotation" in arrays:
+        attribute(mesh, "sphere_euler", arrays["rotation"], "FLOAT_VECTOR", "vector")
     obj = bpy.data.objects.new("Stations", mesh)
     bpy.context.collection.objects.link(obj)
     modifier = obj.modifiers.new("Architecture as spheres", "NODES")
@@ -165,6 +167,13 @@ def build_geometry(arrays, population, args, style):
     links.new(source.outputs["Geometry"], inst.inputs["Points"])
     links.new(shaded.outputs["Geometry"], inst.inputs["Instance"])
     links.new(active_radius, inst.inputs["Scale"])
+    if "rotation" in arrays:
+        euler = nodes.new("GeometryNodeInputNamedAttribute")
+        euler.data_type = "FLOAT_VECTOR"
+        euler.inputs["Name"].default_value = "sphere_euler"
+        rotation = nodes.new("FunctionNodeEulerToRotation")
+        links.new(euler.outputs["Attribute"], rotation.inputs[0])
+        links.new(rotation.outputs[0], inst.inputs["Rotation"])
     if reveal is not None:
         show = nodes.new("ShaderNodeMath")
         show.operation = "GREATER_THAN"
