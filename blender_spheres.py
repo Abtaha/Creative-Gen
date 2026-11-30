@@ -19,6 +19,15 @@ PRESETS = {
     "porcelain": {"desaturate": 1.0, "roughness": 0.31, "metal": 0.0, "glow": 0.12, "light": 720},
     "memory": {"desaturate": 0.55, "roughness": 0.47, "metal": 0.08, "glow": 0.64, "light": 210},
     "infrastructure": {"desaturate": 0.38, "roughness": 0.47, "metal": 0.16, "glow": 0.29, "light": 560},
+    "sodium": {"desaturate": 0.45, "roughness": 0.36, "metal": 0.16, "glow": 0.18, "light": 1050,
+               "palette": ((0.30, 0.44, 0.67), (1.0, 0.67, 0.30)),
+               "lights": ((1.0, 0.42, 0.13), (0.21, 0.49, 1.0))},
+    "glaze": {"desaturate": 1.0, "roughness": 0.24, "metal": 0.26, "glow": 0.12, "light": 1550,
+              "palette": ((0.25, 0.66, 0.90), (1.0, 0.69, 0.35)), "lift": 0.20,
+              "lights": ((0.17, 0.58, 1.0), (1.0, 0.64, 0.24))},
+    "afterimage": {"desaturate": 1.0, "roughness": 0.36, "metal": 0.1, "glow": 0.30, "light": 1160,
+                   "palette": ((0.27, 0.58, 1.0), (1.0, 0.56, 0.19)), "lift": 0.08,
+                   "lights": ((0.26, 0.54, 1.0), (1.0, 0.51, 0.17))},
 }
 WORLD_BASIS = np.array([[1., 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]])
 OPTICAL_BASIS = np.diag([1., -1, -1, 1])
@@ -89,6 +98,12 @@ def build_geometry(arrays, population, args, style):
     if args.preset == "porcelain":
         gray = 0.52 + 0.28 * gray
     colors = colors * (1 - style["desaturate"]) + gray * style["desaturate"]
+    if "palette" in style:
+        cool, warm = np.asarray(style["palette"])
+        # Source points take the cool glaze. Successive additions retain a warmer edge.
+        accent = np.where(arrays["generated"], 0.95, 0.20 + 0.52 * gray[:, 0])
+        tint = cool + accent[:, None] * (warm - cool)
+        colors = (colors + style.get("lift", 0)) * tint
     if args.provenance:
         colors *= (0.44 + 0.56 * conf[:, None])
     radii = arrays["spacing"] * args.sphere_scale * math.sqrt(population / len(position))
@@ -194,7 +209,7 @@ def add_lighting(style):
         light = bpy.data.lights.new(f"Bay {i}", "AREA")
         light.energy = style["light"] * (1 - i * 0.13)
         light.size = 4.5
-        light.color = (0.91, 0.95, 1.0) if i % 2 else (1.0, 0.91, 0.79)
+        light.color = style.get("lights", ((1.0, 0.91, 0.79), (0.91, 0.95, 1.0)))[i % 2]
         obj = bpy.data.objects.new(light.name, light)
         bpy.context.collection.objects.link(obj)
         obj.location = (-2.5 if i % 2 == 0 else 2.5, y, 3.9)
@@ -207,8 +222,10 @@ def run(args):
     settings_file = args.output / "settings.json"
     settings = {key: str(value) if isinstance(value, Path) else value
                 for key, value in vars(args).items() if key not in ("output", "no_video")}
-    if settings_file.exists() and json.loads(settings_file.read_text()) != settings:
-        raise ValueError("Resume uses different render settings. Choose a new output directory.")
+    if settings_file.exists():
+        previous = {"height": None, "vertical_shift": 0.0, **json.loads(settings_file.read_text())}
+        if previous != settings:
+            raise ValueError("Resume uses different render settings. Choose a new output directory.")
     settings_file.write_text(json.dumps(settings, indent=2) + "\n")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -250,6 +267,9 @@ def run(args):
     scene.camera = obj
     ref = np.array(cal["camera_to_world"])
     calibration_error = validate_camera(scene, obj, cal)
+    if args.height is not None:
+        scene.render.resolution_y = args.height
+    camera.shift_y += args.vertical_shift
     arrays, population = sample_world(args.world / "final.npz", args)
     style = PRESETS[args.preset]
     reveal = build_geometry(arrays, population, args, style)
@@ -262,17 +282,23 @@ def run(args):
         center = np.median(arrays["positions"], axis=0) @ WORLD_BASIS[:3, :3].T
     started = time.perf_counter()
     rendered = 0
-    path = subdivide_path(trajectory, count, args.start_fraction, args.end_fraction)
-    for index, (motion, generation) in enumerate(path, start=1):
+    camera_path = subdivide_path(trajectory, count, args.start_fraction, args.end_fraction)
+    for index, (motion, generation) in enumerate(camera_path, start=1):
         path = args.output / "frames" / f"{index:05d}.png"
         if path.is_file():
             continue
+        t = (index - 1) / max(count - 1, 1)
+        fraction = args.start_fraction + t * (args.end_fraction - args.start_fraction)
         if args.shot == "orbit":
-            fraction = (index - 1) / max(count - 1, 1)
             theta = math.radians(-45 + 110 * fraction)
             position = Vector(center + [13 * math.sin(theta), -13 * math.cos(theta), 4.5])
             quaternion = (Vector(center) - position).to_track_quat("-Z", "Y")
             obj.matrix_world = Matrix.Translation(position) @ quaternion.to_matrix().to_4x4()
+        elif args.shot == "detail":
+            position = Vector((2.2 + 1.1 * fraction, 4.2 + 2.7 * fraction, -0.25 + 0.55 * fraction))
+            target = Vector((4.2, 8.5, 1.3))
+            orientation = (target - position).to_track_quat("-Z", "Y")
+            obj.matrix_world = Matrix.Translation(position) @ orientation.to_matrix().to_4x4()
         else:
             mat = Matrix(camera_matrix(ref, motion))
             mat @= Matrix.Rotation(math.radians(args.roll * math.sin(index / max(count, 1) * math.pi)), 4, "Z")
@@ -294,7 +320,7 @@ def run(args):
     (args.output / "render.json").write_text(json.dumps({
         "calibration_max_px": calibration_error, "sphere_count": len(arrays["positions"]),
         "seconds": time.perf_counter() - started, "new_frames": rendered, "frames": count,
-        "preset": args.preset, "width": args.width, "fps": args.fps,
+        "preset": args.preset, "width": args.width, "height": scene.render.resolution_y, "fps": args.fps,
         "samples": args.samples, "growth": args.growth, "provenance": args.provenance,
     }, indent=2) + "\n")
 
@@ -304,8 +330,10 @@ def parse():
     parser.add_argument("--world", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preset", choices=tuple(PRESETS), default="infrastructure")
-    parser.add_argument("--shot", choices=("path", "orbit"), default="path")
+    parser.add_argument("--shot", choices=("path", "detail", "orbit"), default="path")
     parser.add_argument("--width", type=int, default=384)
+    parser.add_argument("--height", type=int, help="Optional centered vertical crop for a wide frame.")
+    parser.add_argument("--vertical-shift", type=float, default=0.0, help="Vertical reframing in sensor widths.")
     parser.add_argument("--seconds", type=float, default=15)
     parser.add_argument("--fps", type=int, default=12)
     parser.add_argument("--samples", type=int, default=4)
@@ -327,8 +355,8 @@ def parse():
         parser.error("Path fractions must increase within [0, 1].")
     if min(args.points, args.samples, args.width, args.seconds, args.fps, args.sphere_scale) <= 0:
         parser.error("Render size, time, samples, sphere scale, and point budget must be positive.")
-    if args.width % 2:
-        parser.error("Use an even image width.")
+    if args.width % 2 or (args.height is not None and (args.height < 2 or args.height % 2)):
+        parser.error("Use positive even image dimensions.")
     return args
 
 

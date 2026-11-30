@@ -196,6 +196,17 @@ python render_film.py --blender blender --world outputs/world-full --output outp
 
 The renderer converts world and optical axes separately and verifies Blender projection against known pinhole samples. Presets archive, porcelain, memory, and infrastructure vary palette, lighting, and materials. `--points` and `--voxel` control deterministic sampling. Sphere radii use point spacing, confidence, and provenance, independent of the viewing camera. `--uniform` uses a constant radius for the ablation. `--growth` reveals generation IDs by scaling newly visible points in over the camera path. `--shot orbit` and `--roll` select an exterior view or a controlled roll. Rerun the same renderer command to resume saved PNG frames. FFmpeg assembles the footage without generating any image frames.
 
+### Color study cut
+
+The four-shot color study uses the same persistent world. The opening uses sodium-colored light and wide framing, the second shot turns into the new colonnade, the third moves close enough to see specular highlights on individual spheres, and the final orbit reveals the open edges of the reconstruction. Color distinguishes cooler source samples from warmer generated additions.
+
+```sh
+python render_film.py --blender blender --world outputs/world-full \
+  --output outputs/color-study --cut color-study --width 512 --fps 12 --samples 6 --points 48000
+```
+
+The cut is 22 seconds at 512 × 288. The glazed close-up uses at least ten render samples so the specular highlights stay legible. Rerunning the command resumes saved frames.
+
 ## Submission reproduction
 
 On the verified CUDA machine, PyTorch 2.6.0+cu124 ran on a 20 GB A100 vGPU. Install the appropriate PyTorch CUDA wheel for the host and use `pip install -r requirements.txt -c constraints-cuda.txt` for experiment package versions. The first checkpoint fetch needs about 7 GiB. Keep additional free space for persistent snapshots and PNG sequences. In the measured full run, peak CUDA allocation stayed below 11 GiB, and late fit errors rose as the camera turned away from the original observations. Blender render time depends on ray samples, sphere count, and resolution. CPU rendering is independent of the generative CUDA worker.
