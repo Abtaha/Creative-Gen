@@ -15,6 +15,7 @@ import depth
 import generate
 from camera import Camera, Intrinsics
 from geometry import reconstruct
+from scene import write_colored_ply
 
 
 def parse_args() -> argparse.Namespace:
@@ -67,8 +68,9 @@ def select_device(requested: str) -> torch.device:
 
 
 def run(args: argparse.Namespace) -> None:
-    # Import before downloading weights so missing Open3D dependencies fail early.
-    from render import export_ply, to_open3d, view
+    if not args.no_view:
+        # Only the interactive path needs Open3D.
+        from render import export_ply, to_open3d, view
 
     device = select_device(args.device)
     output_dir = args.output_dir
@@ -118,8 +120,11 @@ def run(args: argparse.Namespace) -> None:
         )
 
     ply_path = output_dir / "scene.ply"
-    open3d_cloud = to_open3d(cloud)
-    export_ply(open3d_cloud, ply_path)
+    if args.no_view:
+        write_colored_ply(cloud, ply_path)
+    else:
+        open3d_cloud = to_open3d(cloud)
+        export_ply(open3d_cloud, ply_path)
 
     settings = {
         "image_source": str(args.image) if args.image else "generated",

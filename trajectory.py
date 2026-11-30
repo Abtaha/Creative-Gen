@@ -29,12 +29,14 @@ def interpolate(start: Motion, end: Motion, frames: int) -> list[Motion]:
     """Sample a trajectory including both endpoints, using the shortest yaw arc."""
     if frames < 2:
         raise ValueError("A trajectory requires at least two frames.")
-    delta_yaw = (end.yaw - start.yaw + 180) % 360 - 180
-    return [
-        Motion(
-            start.forward + t * (end.forward - start.forward),
-            start.lateral + t * (end.lateral - start.lateral),
-            start.yaw + t * delta_yaw,
-        )
-        for t in (frame / (frames - 1) for frame in range(frames))
-    ]
+    return [between(start, end, i / (frames - 1)) for i in range(frames)]
+
+
+def between(start: Motion, end: Motion, fraction: float) -> Motion:
+    """Interpolate a single reference-frame waypoint pose."""
+    yaw_delta = (end.yaw - start.yaw + 180) % 360 - 180
+    return Motion(
+        start.forward + fraction * (end.forward - start.forward),
+        start.lateral + fraction * (end.lateral - start.lateral),
+        start.yaw + fraction * yaw_delta,
+    )

@@ -6,6 +6,7 @@ import torch
 import torch.nn.functional as F
 
 from generate import load_sdxl
+from semantics import PromptMix, mix_tensor
 
 
 @dataclass(frozen=True)
@@ -70,9 +71,8 @@ class MaskedSDXL:
             self.pipeline.vae.to(dtype=torch.float32)
         return self.pipeline
 
-    def _predictor(self, prompt: str, height: int, width: int, guidance: float):
+    def _endpoint(self, prompt: str, height: int, width: int, cfg: bool):
         pipe = self.pipeline
-        cfg = guidance > 1
         key = (prompt, height, width, cfg)
         if key not in self.conditioning:
             cond, uncond, pooled, negative_pooled = pipe.encode_prompt(
@@ -89,7 +89,25 @@ class MaskedSDXL:
                 time_ids = time_ids.repeat(2, 1)
             self.conditioning[key] = (cond, {"text_embeds": pooled, "time_ids": time_ids})
 
-        cond, added = self.conditioning[key]
+        return self.conditioning[key]
+
+    def _predictor(self, prompt: str | PromptMix, height: int, width: int, guidance: float):
+        pipe = self.pipeline
+        cfg = guidance > 1
+        mix = prompt if isinstance(prompt, PromptMix) else PromptMix(prompt, prompt, 0)
+        cond, added = self._endpoint(mix.left, height, width, cfg)
+        if mix.weight and mix.left != mix.right:
+            right_cond, right_added = self._endpoint(mix.right, height, width, cfg)
+            # Keep the unconditional branch and nonsemantic size/crop IDs fixed.
+            positive = int(cfg)
+            cond = torch.cat((cond[:positive], mix_tensor(
+                cond[positive:], right_cond[positive:], mix.weight, mix.spherical,
+            )))
+            pooled = added["text_embeds"]
+            other = right_added["text_embeds"]
+            added = {**added, "text_embeds": torch.cat((pooled[:positive], mix_tensor(
+                pooled[positive:], other[positive:], mix.weight, mix.spherical,
+            )))}
 
         def predict(model_input, timestep):
             if cfg:
@@ -107,7 +125,7 @@ class MaskedSDXL:
 
     @torch.inference_mode()
     def complete(
-        self, rgb: torch.Tensor, mask: torch.Tensor, prompt: str, *,
+        self, rgb: torch.Tensor, mask: torch.Tensor, prompt: str | PromptMix, *,
         seed: int, steps: int, guidance: float = 7.0, alpha: torch.Tensor | None = None,
     ) -> Completion:
         """Complete H×W×3 uint8 RGB under a matching H×W Boolean generation mask."""

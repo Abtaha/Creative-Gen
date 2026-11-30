@@ -1,11 +1,13 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import torch
 
 from alignment import align_depth
 from camera import Camera, Intrinsics
 from fusion import Observation, fuse, previous_view_filter, voxel_filter
-from scene import PersistentScene, PointCloud
+from scene import PersistentScene, PointCloud, load_colored_ply, write_colored_ply
 
 
 class FusionTests(unittest.TestCase):
@@ -23,6 +25,16 @@ class FusionTests(unittest.TestCase):
     def test_alignment_rejects_unconstrained_anomaly(self):
         pred = torch.ones((32, 32))
         self.assertIsNone(align_depth(pred, pred * 100, pred.bool(), block=4).selected)
+
+    def test_inverse_depth_and_spatial_holdout(self):
+        pred = torch.linspace(2, 14, 96).expand(96, -1).clone()
+        observed = (1.2 / pred + 0.11).reciprocal()
+        alignment = align_depth(pred, observed, pred.bool(), block=8)
+        self.assertEqual(alignment.selected.method, "inverse")
+        self.assertAlmostEqual(alignment.selected.scale, 1.2, places=4)
+        self.assertAlmostEqual(alignment.selected.offset, 0.11, places=4)
+        self.assertGreater(alignment.heldout_count, 0)
+        self.assertLess(alignment.selected.heldout_mae, 1e-4)
 
     def test_occlusion_rejects_front_and_duplicate_but_permits_hidden(self):
         camera = Camera.at_origin(Intrinsics(5, 5, 1, 1, 2, 2))
@@ -45,3 +57,18 @@ class FusionTests(unittest.TestCase):
         torch.testing.assert_close(result.scene.cloud.colors[:1], color)
         self.assertEqual(result.scene.keyframe[:2].tolist(), [0, 1])
         torch.testing.assert_close(result.scene.cloud.positions[1:, 2], torch.full((result.counts["accepted"],), 3.0))
+
+    def test_npz_and_ply_round_trip(self):
+        camera = Camera.at_origin(Intrinsics(5, 5, 1, 1, 2, 2))
+        cloud = PointCloud(torch.tensor([[0., 0, 2]]), torch.tensor([[3, 9, 15]], dtype=torch.uint8))
+        scene = PersistentScene.from_original(cloud, camera).append(cloud, 1, 0.5, torch.tensor([0.1]))
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            scene.save(path / "scene.npz")
+            stored = PersistentScene.load(path / "scene.npz", torch.device("cpu"))
+            write_colored_ply(stored.cloud, path / "scene.ply")
+            ply = load_colored_ply(path / "scene.ply")
+        torch.testing.assert_close(ply.positions, scene.cloud.positions)
+        torch.testing.assert_close(ply.colors, scene.cloud.colors)
+        torch.testing.assert_close(stored.keyframe, scene.keyframe)
+        torch.testing.assert_close(stored.confidence, scene.confidence)
