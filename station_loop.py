@@ -168,7 +168,7 @@ def run(args):
         if key not in ("output", "proof")
     }
     config = args.output / "settings.json"
-    if config.exists() and {"twist": 0, **json.loads(config.read_text())} != settings:
+    if config.exists() and {"twist": 0, "style": "spheres", "no_denoise": False, **json.loads(config.read_text())} != settings:
         raise ValueError("Resume requires the original render settings.")
     config.write_text(json.dumps(settings, indent=2) + "\n")
 
@@ -181,7 +181,7 @@ def run(args):
     scene.view_settings.exposure = 0.55
     scene.render.engine = "CYCLES"
     scene.cycles.samples = args.samples
-    scene.cycles.use_denoising = True
+    scene.cycles.use_denoising = not args.no_denoise
     scene.cycles.max_bounces = 1
     scene.render.use_persistent_data = True
     scene.render.resolution_x, scene.render.resolution_y = args.width, args.height
@@ -195,16 +195,23 @@ def run(args):
     bpy.context.collection.objects.link(obj)
     scene.camera = obj
 
-    architecture, lights = bay(args.world / "final.npz")
     twist = math.radians(args.twist)
-    for groups, style in (
-        (architecture, {"desaturate": 0.12, "roughness": 0.37, "metal": 0.22, "glow": 0.09}),
-        (lights, {"desaturate": 0.0, "roughness": 0.31, "metal": 0.0, "glow": 3.2}),
-    ):
-        arrays = tile(groups, args.bays, twist)
-        options = SimpleNamespace(preset="loop", provenance=True, sphere_scale=1 / 0.9,
-                                  growth=False, subdivisions=1 if groups is architecture else 2)
-        build_geometry(arrays, len(arrays["positions"]), options, style)
+    if args.style == "lego":
+        from station_lego import build_lego_station
+
+        build_lego_station(args.world / "final.npz", roof, FLOOR, PERIOD, args.bays, twist)
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.15
+        scene.cycles.max_bounces = 3
+    else:
+        architecture, lights = bay(args.world / "final.npz")
+        for groups, style in (
+            (architecture, {"desaturate": 0.12, "roughness": 0.37, "metal": 0.22, "glow": 0.09}),
+            (lights, {"desaturate": 0.0, "roughness": 0.31, "metal": 0.0, "glow": 3.2}),
+        ):
+            arrays = tile(groups, args.bays, twist)
+            options = SimpleNamespace(preset="loop", provenance=True, sphere_scale=1 / 0.9,
+                                      growth=False, subdivisions=1 if groups is architecture else 2)
+            build_geometry(arrays, len(arrays["positions"]), options, style)
     fixtures = add_strings(args.bays, twist)
 
     count = round(args.seconds * args.fps)
@@ -242,6 +249,10 @@ if __name__ == "__main__":
     cli.add_argument("--seconds", type=float, default=8)
     cli.add_argument("--bays", type=int, default=12)
     cli.add_argument("--twist", type=float, default=0, help="Helical rotation in degrees per bay.")
+    cli.add_argument("--style", choices=("spheres", "lego"), default="spheres",
+                     help="Render the original bead station or the toy-brick study.")
+    cli.add_argument("--no-denoise", action="store_true",
+                     help="Disable Cycles denoising on builds without OpenImageDenoise.")
     cli.add_argument("--proof", action="store_true")
     args = cli.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
     if min(args.width, args.height, args.samples, args.fps) < 1 or args.width % 2 or args.height % 2:

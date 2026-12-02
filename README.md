@@ -225,6 +225,31 @@ ffmpeg -i outputs/endless-station/loop.mp4 -vf 'fps=12,scale=480:-2' \
   -c:v libwebp_anim -q:v 72 -loop 0 outputs/endless-station/endless.webp
 ```
 
+### LEGO-style station study
+
+Pass `--style lego` to the endless-platform renderer to replace the spheres with
+staggered brickwork, studded platforms and sleepers, molded metro signs, and
+glossy plastic. The vaulted ceiling uses four swatches and a tiled color layout
+sampled from the saved world. The station keeps the same camera motion and
+periodic layout. This is a Blender geometry and materials pass, not a new SDXL
+training run.
+
+```sh
+# Quick straight-corridor proof: start.png, mid.png, endpoint.png.
+blender -b --python-exit-code 1 --python station_loop.py -- \
+  --style lego --world outputs/world-full --output outputs/lego-proof \
+  --width 640 --height 360 --samples 24 --twist 0 --proof
+
+# Helical loop, with two cycles for checking the join.
+blender -b --python-exit-code 1 --python station_loop.py -- \
+  --style lego --world outputs/world-full --output outputs/lego-loop \
+  --twist 43 --samples 16
+```
+
+Use a fresh output directory when changing styles. If your Cycles build lacks
+OpenImageDenoise, add `--no-denoise` and increase the sample count for clean
+stills. The original sphere station remains the default.
+
 ## Submission reproduction
 
 On the verified CUDA machine, PyTorch 2.6.0+cu124 ran on a 20 GB A100 vGPU. Install the appropriate PyTorch CUDA wheel for the host and use `pip install -r requirements.txt -c constraints-cuda.txt` for experiment package versions. The first checkpoint fetch needs about 7 GiB. Keep additional free space for persistent snapshots and PNG sequences. In the measured full run, peak CUDA allocation stayed below 11 GiB, and late fit errors rose as the camera turned away from the original observations. Blender render time depends on ray samples, sphere count, and resolution. CPU rendering is independent of the generative CUDA worker.
