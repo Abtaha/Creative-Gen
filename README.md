@@ -250,6 +250,12 @@ Use a fresh output directory when changing styles. If your Cycles build lacks
 OpenImageDenoise, add `--no-denoise` and increase the sample count for clean
 stills. The original sphere station remains the default.
 
+[Straight station still](previews/lego-station-preview.jpg) · [Animated helical preview](previews/lego-helix-preview.webp)
+
+Both previews use a synthetic ceiling fixture so the geometry can be evaluated
+without the original checkpoint. Use the commands above with your saved world
+to pick up its actual ceiling colors and pattern.
+
 ## Submission reproduction
 
 On the verified CUDA machine, PyTorch 2.6.0+cu124 ran on a 20 GB A100 vGPU. Install the appropriate PyTorch CUDA wheel for the host and use `pip install -r requirements.txt -c constraints-cuda.txt` for experiment package versions. The first checkpoint fetch needs about 7 GiB. Keep additional free space for persistent snapshots and PNG sequences. In the measured full run, peak CUDA allocation stayed below 11 GiB, and late fit errors rose as the camera turned away from the original observations. Blender render time depends on ray samples, sphere count, and resolution. CPU rendering is independent of the generative CUDA worker.
