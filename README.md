@@ -227,8 +227,8 @@ ffmpeg -i outputs/endless-station/loop.mp4 -vf 'fps=12,scale=480:-2' \
 
 ### LEGO-style station study
 
-Pass `--style lego` to the endless-platform renderer to replace the spheres with
-staggered brickwork, studded platforms and sleepers, molded metro signs, and
+The endless-platform renderer defaults to LEGO-style staggered brickwork,
+studded platforms and sleepers, molded metro signs, and
 glossy plastic. The vaulted ceiling uses four swatches and a tiled color layout
 sampled from the saved world. The station keeps the same camera motion and
 periodic layout. This is a Blender geometry and materials pass, not a new SDXL
@@ -237,18 +237,19 @@ training run.
 ```sh
 # Quick straight-corridor proof: start.png, mid.png, endpoint.png.
 blender -b --python-exit-code 1 --python station_loop.py -- \
-  --style lego --world outputs/world-full --output outputs/lego-proof \
+  --world outputs/world-full --output outputs/lego-proof \
   --width 640 --height 360 --samples 24 --twist 0 --proof
 
 # Helical loop, with two cycles for checking the join.
 blender -b --python-exit-code 1 --python station_loop.py -- \
-  --style lego --world outputs/world-full --output outputs/lego-loop \
+  --world outputs/world-full --output outputs/lego-loop \
   --twist 43 --samples 16
 ```
 
-Use a fresh output directory when changing styles. If your Cycles build lacks
-OpenImageDenoise, add `--no-denoise` and increase the sample count for clean
-stills. The original sphere station remains the default.
+Pass `--style spheres` for the original bead station, including when resuming
+older sphere renders. Use a fresh output directory when changing styles. If your
+Cycles build lacks OpenImageDenoise, add `--no-denoise` and increase the sample
+count for clean stills.
 
 [Straight station still](previews/lego-station-preview.jpg) · [Animated helical preview](previews/lego-helix-preview.webp)
 

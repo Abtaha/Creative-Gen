@@ -249,8 +249,8 @@ if __name__ == "__main__":
     cli.add_argument("--seconds", type=float, default=8)
     cli.add_argument("--bays", type=int, default=12)
     cli.add_argument("--twist", type=float, default=0, help="Helical rotation in degrees per bay.")
-    cli.add_argument("--style", choices=("spheres", "lego"), default="spheres",
-                     help="Render the original bead station or the toy-brick study.")
+    cli.add_argument("--style", choices=("lego", "spheres"), default="lego",
+                     help="Choose the toy-brick station (default) or the original bead style.")
     cli.add_argument("--no-denoise", action="store_true",
                      help="Disable Cycles denoising on builds without OpenImageDenoise.")
     cli.add_argument("--proof", action="store_true")
