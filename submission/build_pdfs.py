@@ -173,7 +173,7 @@ def make_report():
     fig("lego",208,"Figure 1c. Frame 1 of the LEGO-style spiral, rendered using the saved full-run point cloud.")
     section("From a single image to a point world")
     p("SDXL Base [1] generates a 1024 × 1024 station with seed 42. Depth Anything V2 [2] estimates indoor depth. Given pixel (u, v), axial depth Z, and camera intrinsics, the camera-space point is ((u − c<sub>x</sub>)Z/f<sub>x</sub>, (v − c<sub>y</sub>)Z/f<sub>y</sub>, Z). The camera-to-world transform places the sample in a shared frame. We assume a horizontal field of view of 70°.")
-    p("At each proposed view, a z-buffer keeps the closest sample per pixel. Depth-consistent splats fill small sampling gaps [6]. We track direct hits, splat fills, and unknown pixels separately, then extend the mask for coherent gaps only into low-confidence regions.")
+    p("At each proposed view, a z-buffer keeps the closest sample per pixel. A simple, depth-consistent splatting pass fills small sampling gaps; see [6] for background. We track direct hits, splat fills, and unknown pixels separately, then extend the mask for coherent gaps only into low-confidence regions.")
     next_page()
 
     section("Complete only the newly visible regions")
@@ -188,17 +188,17 @@ def make_report():
     section("Measured results and limits")
     pair([("matched-initial","Figure 3a. Initial cloud, 40.59% unknown."),
           ("matched-expanded","Figure 3b. After three keyframes, 12.98% unknown.")], width=194)
-    p("Figure 3 uses the same terminal camera for both renders. The fixed-prompt run grew from 1,048,576 to 1,269,690 points. The longer smoothstep run accepted 14 keyframes, stored 2,319,838 points, and reached 5.08 m. Its peak CUDA allocation was 10.77 GiB on a 20 GB A100 vGPU.")
+    p("Figure 3 uses the same terminal camera for both renders. The fixed-prompt run grew from 1,048,576 to 1,269,690 points. The longer smoothstep run accepted 14 keyframes, stored 2,319,838 points, and reached 5.08 m. Its peak CUDA allocation was 10.78 GiB on a 20 GB A100 vGPU, including rejected attempts.")
     fig("growth",475,"Figure 4. Full-run keyframes 1, 3, 6, and 14 show the progression. Late views expose gaps and clipped surfaces.")
     p("In three one-step tests, selected depth alignment reduced held-out mean absolute error from 1.249 to 0.535 m, 0.641 to 0.386 m, and 2.203 to 0.851 m. The comparison uses prior estimated geometry. Exact reconstruction of the original camera view checks preservation at that view. Late overlap errors, thin fragments, and lighting seams remain visible.")
     p("The matched short runs use one seed station. Linear and smoothstep conditioning introduced ribs earlier than abrupt switching in this experiment. The qualitative comparison leaves open whether either interpolation improves results more generally.")
     section("Sample selection and disclosures")
-    p("The displayed pipeline example is the 1024-pixel translated-yaw case from a 25-case sweep using seeds 7, 42, and 123. It shows a coherent edge completion and accepted geometry. The main smoothstep world used 20 diffusion attempts and accepted 14. Figure 4 samples early, middle, and final stages. Figure 1 uses the midpoint of the glazed shot and a later exterior frame to show the material and the open edges.")
-    p("See the sample ledger for seeds. No new training, external images, or meshes were used. Muhammad Abtaha Farooq chose the LEGO style, scene objects, and rough layout. Codex suggested some placements and assisted with the Blender implementation, prompts, and documentation.")
+    p("The displayed pipeline example is the 1024-pixel translated-yaw case from a 25-case sweep using seeds 7, 42, and 123. It shows a coherent edge completion and accepted geometry. The main smoothstep world used 20 diffusion attempts and accepted 14. Figure 4 samples early, middle, and final stages. Figure 1 shows the glazed interior, exterior orbit, and the first frame of the LEGO spiral.")
+    p("See the sample ledger for seeds. We used no new training or external image or mesh assets. Muhammad Abtaha Farooq chose the LEGO style, scene objects, and rough layout. Codex suggested some placements and assisted with the Blender implementation, text-prompt brainstorming, and documentation.")
     next_page()
 
     section("Reproduction")
-    p("Extract the source/data archive and work from its root. <b>REPRODUCE.md</b> gives the exact environment and commands. Download SDXL Base and Depth Anything V2 from the cited model cards. Install the matching CUDA PyTorch wheel, the pinned Python dependencies, Blender, and FFmpeg.")
+    p("Extract the submission ZIP and open the <b>CreativeGen/</b> folder. <b>REPRODUCE.md</b> gives the exact environment and commands. Download SDXL Base and Depth Anything V2 from the cited model cards. Install the matching CUDA PyTorch wheel, the pinned Python dependencies, Blender, and FFmpeg.")
     p("<b>1.</b> Generate the station with <font face='TeamMono'>main.py</font> using seed 42, 30 steps, guidance 7, and the default 1024-pixel resolution.<br/><b>2.</b> Run <font face='TeamMono'>phase3.py</font> and <font face='TeamMono'>phase4.py</font> for the translated-yaw example. Run <font face='TeamMono'>world.py</font> with <font face='TeamMono'>configs/minimal.json</font> for the matched view and <font face='TeamMono'>configs/full.json</font> with smoothstep conditioning for the long run.<br/><b>3.</b> Render the full cloud with the color-study preset in <font face='TeamMono'>render_film.py</font>. Use <font face='TeamMono'>rebuild_submission_figures.py</font> to rebuild the original evidence figures and <font face='TeamMono'>station_loop.py</font> for the LEGO variant.")
     p("The archive includes generated checkpoints and figure inputs for checking the submitted views without rerunning diffusion. Frozen outputs document this particular run. CUDA and Blender versions for the measurements are listed in the reproduction guide.")
     section("Related work")
@@ -217,12 +217,13 @@ def make_report():
         ("[5] Liu et al. Infinite Nature: Perpetual View Generation of Natural Scenes from a Single Image. ICCV, 2021.",
          [("Paper","https://openaccess.thecvf.com/content/ICCV2021/html/Liu_Infinite_Nature_Perpetual_View_Generation_of_Natural_Scenes_From_a_ICCV_2021_paper.html")]),
         ("[6] Zwicker et al. Surface Splatting. SIGGRAPH, 2001.",
-         [("Paper","https://dash.harvard.edu/entities/publication/73120378-88f8-6bd4-e053-0100007fdf3b")]),
+         [("Paper","https://www.merl.com/publications/TR2001-20")]),
         ("Implementation tools.", [(name,url) for name,url in (
             ("PyTorch","https://pytorch.org/"),("Diffusers","https://huggingface.co/docs/diffusers/"),
             ("Transformers","https://huggingface.co/docs/transformers/"),("Open3D","https://www.open3d.org/"),
             ("NumPy","https://numpy.org/"),("Pillow","https://python-pillow.org/"),
-            ("Blender","https://www.blender.org/"),("FFmpeg","https://ffmpeg.org/"))]),
+            ("Accelerate","https://huggingface.co/docs/accelerate/"),("Safetensors","https://huggingface.co/docs/safetensors/"),
+            ("Blender","https://docs.blender.org/manual/en/5.2/render/"),("FFmpeg","https://ffmpeg.org/"))]),
         ("Course material.", [("CreativeGen assignment and templates","https://generative-models.kaist.ac.kr/creativegen/")]),
     ]
     for desc,links in refs:

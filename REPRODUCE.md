@@ -1,6 +1,6 @@
 # Reproduce Stations That Never Existed
 
-Run the commands from the extracted source/data archive. The original 22-second color study is at `outputs/color-study/stations.mp4`. Figure inputs and the two frozen world checkpoints are in `outputs/`. They're outputs of this pipeline. The only generative inference inputs are authored prompts, camera paths, configuration values, and seeds.
+For the course archive, extract 20.zip and run the commands from the CreativeGen/ folder. A fresh Git checkout does not include the frozen outputs; regenerate them or use the course archive. The original 22-second color study is at `outputs/color-study/stations.mp4`. Figure inputs and the two frozen world checkpoints are in `outputs/`. They're outputs of this pipeline. The only generative inference inputs are authored prompts, camera paths, configuration values, and seeds.
 
 ## Environment
 
@@ -22,7 +22,7 @@ The first inference downloads the two checkpoints. See the [SDXL Base model card
 python rebuild_submission_figures.py
 ```
 
-This rerasterizes both clouds at the fixed-prompt terminal camera, rebuilds the method and growth figures, and copies the two selected Blender views to JPG. It prints the unknown coverage measured for both clouds. To render the cached full world again, use `--world outputs/world-full` with the film command below and a fresh output directory.
+This rerasterizes both clouds at the fixed-prompt terminal camera, rebuilds the method and growth figures, and copies the two selected Blender views to JPG. It prints 40.59% unknown for the initial cloud and 12.98% for the expanded cloud at the same terminal camera pose (27.61 percentage points less missing coverage). To render the cached full world again, use `--world outputs/world-full` with the film command below and a fresh output directory.
 
 ## Regenerate from prompts
 
@@ -80,9 +80,10 @@ place of the Blender executable and flags. The file
 `outputs/submission-release/lego-frame-01.png` is the selected frame;
 `lego.jpg` is its JPEG export for the PDFs.
 
-The separate presentation clip is `outputs/lego-exhibit/Team_20_LEGO_Station_1080p.mp4`,
+The 1080p LEGO render is `outputs/lego-exhibit/Team_20_LEGO_Station_1080p.mp4`,
 a native 1920 × 1080 Cycles render made from the saved full-run point cloud.
-It shows two cycles in six seconds at 12 fps. The poster frame uses the
-separate still settings above.
+It shows two cycles in six seconds at 12 fps. To render it, run the same
+command without `--proof` using `--width 1920 --height 1080 --samples 12
+--no-denoise` instead of the still settings. The output is `two-cycles.mp4`.
 
-Muhammad Abtaha Farooq chose the LEGO style, scene objects, and rough layout. Codex suggested some placements and assisted with the Blender implementation, prompts, and documentation.
+Muhammad Abtaha Farooq chose the LEGO style, scene objects, and rough layout. Codex suggested some placements and assisted with the Blender implementation, text-prompt brainstorming, and documentation.

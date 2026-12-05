@@ -1,0 +1,651 @@
+{
+  "source_revision": "18cfbc0e8dfe537139cbfc901810a072dafbb1b3",
+  "source_image": {
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "prompt": "An empty underground subway station, monumental brutalist architecture, symmetrical central perspective, repeating concrete columns, long platforms, atmospheric fluorescent lighting, intricate architectural details, cinematic photography, wide-angle lens, no people.",
+    "seed": 42,
+    "steps": 30,
+    "guidance": 7.0
+  },
+  "masked_sweep": {
+    "count": 25,
+    "selected": "translated_yaw_1024",
+    "cases": [
+      {
+        "name": "forward_2m_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "forward_2m_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "forward_4m_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "forward_4m_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "yaw_left_5deg_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "yaw_left_5deg_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "yaw_right_5deg_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "yaw_right_5deg_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "lateral_1p25m_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "lateral_1p25m_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "translated_yaw_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "translated_yaw_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "dilation_0",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "0"
+      },
+      {
+        "name": "dilation_8",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "8"
+      },
+      {
+        "name": "dilation_16",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "16"
+      },
+      {
+        "name": "forward_4m_dilation_0",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "0"
+      },
+      {
+        "name": "forward_4m_dilation_8",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "8"
+      },
+      {
+        "name": "forward_4m_dilation_16",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "16"
+      },
+      {
+        "name": "seed_7",
+        "seed": "7",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "seed_123",
+        "seed": "123",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "steps_15",
+        "seed": "42",
+        "steps": "15",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "steps_45",
+        "seed": "42",
+        "steps": "45",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "cathedral_1024",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "cathedral",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      },
+      {
+        "name": "cathedral_512",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "cathedral",
+        "width": "512",
+        "height": "512",
+        "dilation": "4"
+      },
+      {
+        "name": "repeat_seed_42",
+        "seed": "42",
+        "steps": "30",
+        "prompt": "station",
+        "width": "1024",
+        "height": "1024",
+        "dilation": "4"
+      }
+    ]
+  },
+  "independent_full_mask_control": {
+    "count": 1,
+    "seed": 42,
+    "steps": 30
+  },
+  "recursive_runs": {
+    "world-minimal": {
+      "generated_samples": 3,
+      "accepted": 3,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        }
+      ]
+    },
+    "world-full": {
+      "generated_samples": 20,
+      "accepted": 14,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        },
+        {
+          "waypoint": 3,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 3042
+        },
+        {
+          "waypoint": 4,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 4042
+        },
+        {
+          "waypoint": 5,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 5042
+        },
+        {
+          "waypoint": 6,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 6042
+        },
+        {
+          "waypoint": 7,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 7042
+        },
+        {
+          "waypoint": 8,
+          "attempt": 0,
+          "status": "rejected_alignment_or_geometry",
+          "seed": 8042
+        },
+        {
+          "waypoint": 8,
+          "attempt": 1,
+          "status": "rejected_alignment_or_geometry",
+          "seed": 8043
+        },
+        {
+          "waypoint": 9,
+          "attempt": 1,
+          "status": "accepted",
+          "seed": 9043
+        },
+        {
+          "waypoint": 10,
+          "attempt": 1,
+          "status": "accepted",
+          "seed": 10043
+        },
+        {
+          "waypoint": 11,
+          "attempt": 2,
+          "status": "rejected_alignment_or_geometry",
+          "seed": 11044
+        },
+        {
+          "waypoint": 11,
+          "attempt": 3,
+          "status": "accepted",
+          "seed": 11045
+        },
+        {
+          "waypoint": 12,
+          "attempt": 2,
+          "status": "rejected_alignment_or_geometry",
+          "seed": 12044
+        },
+        {
+          "waypoint": 12,
+          "attempt": 3,
+          "status": "accepted",
+          "seed": 12045
+        },
+        {
+          "waypoint": 13,
+          "attempt": 2,
+          "status": "accepted",
+          "seed": 13044
+        },
+        {
+          "waypoint": 14,
+          "attempt": 3,
+          "status": "rejected_alignment_or_geometry",
+          "seed": 14045
+        },
+        {
+          "waypoint": 14,
+          "attempt": 4,
+          "status": "rejected_alignment_or_geometry",
+          "seed": 14046
+        },
+        {
+          "waypoint": 15,
+          "attempt": 4,
+          "status": "accepted",
+          "seed": 15046
+        }
+      ]
+    },
+    "world-full-constant": {
+      "generated_samples": 14,
+      "accepted": 14,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        },
+        {
+          "waypoint": 3,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 3042
+        },
+        {
+          "waypoint": 4,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 4042
+        },
+        {
+          "waypoint": 5,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 5042
+        },
+        {
+          "waypoint": 6,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 6042
+        },
+        {
+          "waypoint": 7,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 7042
+        },
+        {
+          "waypoint": 8,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 8042
+        },
+        {
+          "waypoint": 9,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 9042
+        },
+        {
+          "waypoint": 10,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 10042
+        },
+        {
+          "waypoint": 11,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 11042
+        },
+        {
+          "waypoint": 12,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 12042
+        },
+        {
+          "waypoint": 13,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 13042
+        }
+      ]
+    },
+    "world-no-expansion": {
+      "generated_samples": 0,
+      "accepted": 0,
+      "samples": []
+    },
+    "semantic-abrupt": {
+      "generated_samples": 3,
+      "accepted": 3,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        }
+      ]
+    },
+    "semantic-linear": {
+      "generated_samples": 3,
+      "accepted": 3,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        }
+      ]
+    },
+    "semantic-smoothstep": {
+      "generated_samples": 3,
+      "accepted": 3,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        }
+      ]
+    },
+    "sequence-B": {
+      "generated_samples": 3,
+      "accepted": 3,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        }
+      ]
+    },
+    "sequence-C": {
+      "generated_samples": 3,
+      "accepted": 3,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        },
+        {
+          "waypoint": 1,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 1042
+        },
+        {
+          "waypoint": 2,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 2042
+        }
+      ]
+    },
+    "smoke-world": {
+      "generated_samples": 1,
+      "accepted": 1,
+      "samples": [
+        {
+          "waypoint": 0,
+          "attempt": 0,
+          "status": "accepted",
+          "seed": 42
+        }
+      ]
+    }
+  },
+  "selection": {
+    "method": "1024-pixel translated-yaw case for a visible edge completion and accepted geometry",
+    "matched_view": "fixed-prompt terminal pose after three accepted keyframes",
+    "growth": "smoothstep keyframes 1, 3, 6, and 14 for early, middle, and final stages",
+    "film": "four-shot color study from the complete smoothstep world",
+    "artwork_stills": "glaze frame 25 and exterior frame 35 from the color study"
+  },
+  "lego_exhibit": {
+    "world": "outputs/world-full/final.npz",
+    "source_seed": 42,
+    "frame": 1,
+    "selection": "Opening camera pose; one reviewed loop configuration; no denoiser or seed sweep for this procedural stylization.",
+    "render": {
+      "world": "outputs/world-full",
+      "width": 1280,
+      "height": 720,
+      "samples": 6,
+      "fps": 12,
+      "seconds": 3.0,
+      "bays": 9,
+      "twist": 15.0,
+      "style": "lego",
+      "no_denoise": false
+    },
+    "frame_sha256": "9f14f691eed27f4e19ff9c24c5828af540730272a5cc03bb00de9e6fd5f847e5"
+  }
+}
