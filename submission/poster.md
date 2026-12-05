@@ -1,13 +1,16 @@
 # Stations That Never Existed
 
-**Spatially Persistent Architectural Generation through Geometry-Conditioned Diffusion and Semantic Drift**
+Team 20: Muhammad Abtaha Farooq, Nurdaulet Absattarov, Alexandru Vlad Ioan.
 
-*A station remembers the parts we have already seen. What lies outside the frame is still being imagined.*
+## Question
+Can one image become a station you can move through without repainting what you have already seen?
 
-**Question.** Can a 2D diffusion model extend a single remembered view into a persistent 3D place without repainting what the camera has already seen?
+## Artwork
+The LEGO-style spiral samples ceiling tile colors and positions from the generated point cloud. The brick walls and tracks are procedural Blender geometry. Prompt embeddings blend from subway to Gothic cathedral to warehouse; changes enter only in newly visible areas.
 
-**Method.** Generate one station with SDXL Base, estimate depth, and lift it into 3D. Reproject it as the camera travels. Denoise only geometrically unknown parts of selected views, align their estimated depths to direct overlap, and retain only points that pass prior-view and spatial checks. Drive new regions with distance-scheduled text embeddings. Render the resulting world as physically shaded spheres.
+## Method
+Start with one SDXL image and lift it into 3D with Depth Anything V2. At each proposed camera step, reproject the known points and find gaps. SDXL completes only the mask. Align the estimated depth on held-out overlap and fuse only points that pass consistency checks. Accepted geometry and colors stay fixed.
 
-**What to show.** Initial station → reprojection and mask → generated edge → accepted geometry. Pair an interior view with the external orbit so the audience can see the discontinuous construction. Use the measured values in [Results](results.md) and label overlap depth as model-estimated.
-
-**Takeaway.** Previously established views can remain fixed while new surfaces extend the world. The most visible failures occur where monocular depth extrapolates beyond its overlap and when new points become sparse near occlusion edges.
+## Results
+- At the same terminal camera pose, unknown coverage fell from **40.59%** in the initial point cloud to **12.98%** after three keyframes in the fixed-prompt run. That is **27.61 percentage points** less missing coverage, not a depth-accuracy measurement.
+- The separate long run accepted **14 keyframes**, reached **5.08 m**, and retained **2.32 million points**. Gothic ribs emerge, but cracks and incomplete surfaces remain.

@@ -2,6 +2,10 @@
 
 KAIST AIC313 CreativeGen · Fall 2026
 
+**Team 20:** Muhammad Abtaha Farooq, Nurdaulet Absattarov, Alexandru Vlad Ioan.
+
+[Submission notes, poster summary, and one-minute pitch](submission/README.md) · [Reproduction guide](REPRODUCE.md)
+
 Generate a fictional subway station with SDXL Base, lift it into a persistent point world, and expand it from selected novel camera poses. Distance-based SDXL conditioning introduces new architectural forms as the camera moves. The final Blender film renders the stored world as shaded colored spheres.
 
 The minimal run begins with the seed-image command in **Submission reproduction**, expands along `configs/minimal.json`, and renders one calibrated sphere frame. The full run uses `configs/full.json` and `render_film.py`. The [report draft](submission/report.md) and [measured results](submission/results.md) describe the verified runs.
