@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Generate a Station | Team 20</title>
+<style>
+:root{color-scheme:dark;--accent:#dbfa83}*{box-sizing:border-box}body{margin:0;background:#101519;color:#f5f3e9;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1050px,calc(100% - 40px));margin:46px auto}a{color:var(--accent)}h1{font-size:clamp(2.3rem,6vw,4.6rem);letter-spacing:-.05em;line-height:1.05;margin:.35em 0}p{color:#bccac8}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:25px}form,figure{margin:0;border:1px solid #314145;border-radius:10px;background:#172024;padding:17px}
+label{display:block;font-weight:700;margin:8px 0 6px}textarea,input,button{font:inherit}textarea,input{border:1px solid #4a5b5d;border-radius:6px;background:#101519;color:inherit;padding:9px;width:100%}textarea{min-height:115px;resize:vertical}button{background:var(--accent);color:#161e15;font-weight:750;border:0;border-radius:6px;padding:11px 15px;margin:14px 0 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}output{display:block;color:#bccac8;margin-top:14px}img{width:100%;max-height:575px;object-fit:contain;border-radius:4px}figcaption{color:#bccac8;font-size:.9rem;margin-top:7px}@media(max-width:740px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body><main><a href="./">← Back to the exhibit</a><h1>Generate a station</h1><p>Make a new seed image with the same pretrained SDXL Base model. Text and seed only. This step does not reconstruct a new 3D world.</p>
+<div class="grid"><form id="generation"><label for="prompt">Station prompt</label><textarea id="prompt" maxlength="420" required>An empty underground subway station, monumental brutalist architecture, symmetrical central perspective, repeating concrete columns, long platforms, atmospheric fluorescent lighting, cinematic photography, wide-angle lens, no people.</textarea><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" step="1" value="42" required><button id="make" type="submit" disabled>Generate image</button><output id="state" aria-live="polite">Checking for the GPU…</output></form>
+<figure><img id="result" src="assets/seed.webp" alt="Original recorded station"><figcaption id="caption">Recorded example. New output appears here.</figcaption><a id="download" hidden download="station.png">Download this result</a></figure></div></main>
+<script>
+"use strict";
+const $=(id)=>document.getElementById(id), button=$("make"), state=$("state"), form=$("generation");
+async function get(url,init){
+  const r=await fetch(url,{cache:"no-store",...init});
+  if(!(r.headers.get("content-type")||"").includes("application/json"))throw Error("GPU mode is only available on the private demo server.");
+  const j=await r.json();if(!r.ok)throw Error(j.message||"Request failed.");return j;
+}
+const pause=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
+get("/api/status").then(x=>{if(x.enabled!==true)throw Error("GPU unavailable.");button.disabled=false;state.textContent="Ready. SDXL Base, 1024 × 1024, 30 steps, guidance 7.";}).catch(()=>{state.textContent="GPU not connected on this site. The recorded exhibit is still available.";});
+form.addEventListener("submit",async event=>{
+  event.preventDefault();if(button.disabled)return;button.disabled=true;state.textContent="Sending to the GPU…";
+  try{
+    const seed=Number($("seed").value);
+    const job=await get("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:$("prompt").value.trim(),seed})});
+    state.textContent="Denoising on the GPU…";
+    for(let i=0;i<600;i++){
+      const status=await get("/api/jobs/"+encodeURIComponent(job.id));
+      if(status.state==="failed")throw Error(status.message);
+      if(status.state==="ready"){
+        $("result").src=status.image;$("result").alt="New SDXL-generated subway station";
+        $("caption").textContent="New generation · seed "+seed;
+        $("download").href=status.image;$("download").hidden=false;state.textContent="Image ready.";return;
+      }
+      await pause(1000);
+    }
+    throw Error("This run did not finish within ten minutes.");
+  }catch(err){state.textContent=err.message||"Generation interrupted.";}finally{button.disabled=false;}
+});
+</script></body></html>

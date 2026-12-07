@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive exhibit of Team 20's fictional subway station: compare geometry, inspect keyframe reconstruction, and play the LEGO-style flythrough.">
+<meta name="robots" content="noindex">
+<title>Stations That Never Existed — CreativeGen Team 20</title>
+<style>
+:root{color-scheme:dark;--bg:#101519;--panel:#172024;--line:#314145;--text:#f5f3e9;--muted:#bccac8;--lime:#dbfa83;--soft:#253535;--max:1200px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,sans-serif}a{color:inherit}button,input{font:inherit}[hidden]{display:none!important}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:5px}img,video{display:block;max-width:100%;height:auto}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.04;letter-spacing:-.045em}h2{font-size:clamp(2rem,4.5vw,3.6rem)}p{max-width:66ch}.wrap{width:min(var(--max),calc(100% - 72px));margin-inline:auto}.mono{font:700 .75rem/1.3 ui-monospace,SFMono-Regular,monospace;letter-spacing:.11em;text-transform:uppercase}.muted{color:var(--muted)}.lime{color:var(--lime)}
+header{border-bottom:1px solid var(--line)}nav{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:68px}.brand{display:flex;align-items:center;gap:11px;white-space:nowrap}.id{display:inline-grid;place-items:center;border:1px solid var(--lime);width:35px;height:35px;color:var(--lime);border-radius:50%;letter-spacing:0}.navlinks{display:flex;gap:22px}.navlinks a{text-decoration:none;color:var(--muted)}.navlinks a:hover{color:var(--lime)}
+.hero{padding-block:68px 76px;display:grid;grid-template-columns:.87fr 1.13fr;gap:42px;align-items:center}.hero h1{font-size:clamp(3.3rem,6.1vw,6rem);max-width:8.6ch;margin-block:15px 20px}.hero p{color:var(--muted);font-size:1.05rem;max-width:36ch}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}.button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--panel);border-radius:6px;color:var(--text);text-decoration:none;cursor:pointer;font-weight:700}.button:hover{border-color:var(--lime)}.primary{background:var(--lime);color:#161e15;border-color:var(--lime)}.videoFrame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#141c20}.videoFrame video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#090e10}.videoFrame figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px}.videoFrame span:last-child{color:var(--muted)}
+.section{border-top:1px solid var(--line);padding-block:54px 66px;scroll-margin-top:12px}.sectionHead{display:grid;gap:11px;margin-bottom:28px}.sectionHead p{color:var(--muted)}
+.compareLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.56fr);gap:35px;align-items:start}.compareBox{position:relative;aspect-ratio:1;width:100%;max-width:660px;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#1c292b;--split:52%}.compareBox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.compareBox .old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}.wipe{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:var(--lime);pointer-events:none;transform:translateX(-50%)}.wipe span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;background:var(--lime);color:#121a12;border-radius:50%;display:grid;place-items:center;font-weight:850}.overlaySlider{position:absolute;inset:0;width:100%;height:100%;appearance:none;margin:0;background:transparent;opacity:0;cursor:ew-resize;z-index:5}.overlaySlider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}.overlaySlider::-moz-range-thumb{width:1px;height:1px;border:0}.compareBox:focus-within{outline:3px solid var(--lime);outline-offset:4px}.badge{position:absolute;top:12px;z-index:3;padding:6px 8px;background:#0c1213df;color:#fff;border:1px solid #cbd0cc6b;border-radius:4px;pointer-events:none}.badge.before{left:12px}.badge.after{right:12px}.viewOptions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.option{min-height:40px;padding:6px 12px;background:var(--panel);border:1px solid var(--line);border-radius:5px;color:var(--muted);cursor:pointer}.option[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:var(--soft)}.evidence{padding:22px 0 0}.big{display:block;font-size:clamp(2.9rem,6.5vw,5.6rem);font-weight:780;line-height:1;letter-spacing:-.08em;font-variant-numeric:tabular-nums}.evidence .arrow{display:block;font-size:1.2rem;color:var(--muted);margin:.6rem 0}.evidence p{margin:18px 0;color:var(--muted)}.evidence .scope{border-top:1px solid var(--line);padding-top:12px;font-size:.9rem}
+.pipelineLayout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:34px;align-items:start}.stageFigure{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}.stageFigure img{width:100%;aspect-ratio:1;object-fit:contain}.stageFigure figcaption{padding:12px 14px}.stageOptions{display:flex;flex-wrap:wrap;gap:8px}.stageTitle{font-size:clamp(1.6rem,3vw,2.35rem);margin:21px 0 13px}.stageInfo{color:var(--muted)}.stageRange{accent-color:var(--lime);width:100%;min-height:40px;margin:11px 0}.tech{margin:18px 0 0;padding:16px 0;border-block:1px solid var(--line)}summary{cursor:pointer;font-weight:760;color:var(--lime)}.tech p{margin-top:11px;color:var(--muted)}.longrun{margin-top:29px;border-top:1px solid var(--line);padding-top:19px}.longrun img{width:100%;border:1px solid var(--line);border-radius:7px;margin-top:12px}.longrun p{margin-top:12px;color:var(--muted)}footer{border-top:1px solid var(--line);padding:25px 0 38px;color:var(--muted)}.sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+@media(max-width:800px){.wrap{width:calc(100% - 36px)}.hero,.compareLayout,.pipelineLayout{grid-template-columns:1fr;gap:22px}.hero{padding-block:43px 52px}.hero h1{max-width:11ch}.section{padding-block:42px 51px}.compareBox{max-height:none}.evidence{padding-top:0}.stageFigure img{max-height:540px}.navlinks{gap:12px}.navlinks a{font-size:.7rem}}
+@media(max-width:373px){.navlinks a:first-child{display:none}.videoFrame figcaption{align-items:start;flex-direction:column}.badge{font-size:.65rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Exhibit"><div class="brand mono"><span class="id">20</span> CreativeGen</div><div class="navlinks mono"><a href="#flythrough">Flythrough</a><a href="#compare">Compare</a><a href="#pipeline">Pipeline</a></div></nav></header>
+<main>
+<section class="hero wrap" id="flythrough">
+<div><div class="mono lime">AIC313 / KAIST / FALL 2026</div><h1>Stations That Never Existed</h1><p>Move through a fictional subway station built from one generated image. See where the 3D world gains geometry, then watch it take on a LEGO-style finish.</p><div class="actions"><a class="button primary" href="#compare">Compare the same view <span aria-hidden="true">↓</span></a><button class="button" id="play" type="button">Play flythrough</button><a class="button" id="promptLink" href="./prompt.html" hidden>Generate from text</a></div></div>
+<figure class="videoFrame"><video id="clip" width="1280" height="720" poster="assets/hero.webp" src="assets/lego.mp4" controls playsinline preload="metadata" aria-label="Six-second LEGO-style station flythrough"></video><figcaption class="mono"><span>Procedural LEGO-style render</span><span>6 sec</span></figcaption></figure>
+</section>
+<section class="section" id="compare"><div class="wrap">
+<div class="sectionHead"><span class="mono lime">01 / Reconstruction evidence</span><h2>Same camera. More station.</h2><p>Drag the line to compare the initial point cloud with the expanded cloud at the identical camera pose.</p></div>
+<div class="compareLayout"><div>
+<div class="compareBox" id="compareBox">
+<img src="assets/after.webp" width="720" height="720" alt="Expanded cloud at the terminal view, with columns and walls visible on the right">
+<img class="old" src="assets/before.webp" width="720" height="720" alt="Initial cloud at the same camera pose, with a large missing region on the right">
+<span class="badge before mono">Initial</span><span class="badge after mono">Expanded</span><div class="wipe" aria-hidden="true"><span>↔</span></div>
+<input class="overlaySlider" id="split" aria-label="Before and after reveal" aria-valuetext="52 percent initial view" type="range" min="0" max="100" value="52"></div>
+<div class="viewOptions" aria-label="Comparison presets"><button class="option" type="button" data-split="100" aria-pressed="false">Initial</button><button class="option" type="button" data-split="52" aria-pressed="true">Side by side</button><button class="option" type="button" data-split="0" aria-pressed="false">Expanded</button></div>
+</div><div class="evidence"><span class="mono muted">Missing coverage at this test view</span><span class="big">40.59%</span><span class="arrow">after three fused keyframes</span><span class="big lime">12.98%</span><p>A drop of <strong>27.61 percentage points</strong> in this fixed-prompt run.</p><p class="scope">This measures uncovered pixels at one pose, not depth accuracy or average coverage across views.</p></div></div>
+</div></section>
+<section class="section" id="pipeline"><div class="wrap">
+<div class="sectionHead"><span class="mono lime">02 / Keyframe inspection</span><h2>How the world grows</h2><p>Scrub through five actual intermediate outputs from one translated-yaw example. This example is separate from the measured comparison above.</p></div>
+<div class="pipelineLayout">
+<figure class="stageFigure"><img id="stageImage" src="assets/seed.webp" width="720" height="720" alt="Original generated subway station"><figcaption id="stageCaption" class="mono muted">Frame 01 / 05</figcaption></figure>
+<div><div class="stageOptions" aria-label="Keyframe stage">
+<button class="option" type="button" data-stage="0" aria-pressed="true">01 Seed</button><button class="option" type="button" data-stage="1" aria-pressed="false">02 Reproject</button><button class="option" type="button" data-stage="2" aria-pressed="false">03 Mask</button><button class="option" type="button" data-stage="3" aria-pressed="false">04 Complete</button><button class="option" type="button" data-stage="4" aria-pressed="false">05 Fuse</button>
+</div><label for="stageRange" class="sr">Scrub reconstruction steps</label><input class="stageRange" id="stageRange" type="range" min="0" max="4" value="0" aria-valuetext="Seed">
+<div aria-live="polite"><h3 class="stageTitle" id="stageTitle">Start with one generated image</h3><p class="stageInfo" id="stageInfo">SDXL Base creates the station image. Depth Anything V2 estimates axial depth, which we back-project into a shared 3D point cloud.</p></div>
+<details class="tech"><summary>Technical details and limits</summary><p><strong>Camera:</strong> pinhole back-projection with an assumed 70° horizontal field of view. A target-space z-buffer keeps the nearest visible point.</p><p><strong>Inpainting:</strong> the Euler denoising loop reinserts known latents at the current noise level. Final compositing preserves protected RGB pixels exactly.</p><p><strong>Fusion:</strong> fit depth on direct, unedited overlap. Reject depth edges and prior-view conflicts, then deduplicate by voxel; reject or shorten proposals with insufficient overlap.</p><p>Pretrained models ran at inference only. This website lets you inspect recorded outputs; it does not generate new images or run diffusion live.</p></details></div>
+</div>
+<div class="longrun"><h3>Full run: subway, cathedral, warehouse</h3><img loading="lazy" src="assets/path.webp" width="960" height="263" alt="Four reported keyframes from the longer run as the station develops cathedral and warehouse features"><p>Prompt embeddings interpolate along the camera path. In this separate run, 14 of 20 proposals were accepted over 5.08 m. Late gaps and seams remain.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span class="mono">Muhammad Abtaha Farooq / CreativeGen Team 20</span><br><small>Interactive exhibit of the submitted project outputs. No uploads or accounts.</small></div></footer>
+<script>
+"use strict";
+const id=(x)=>document.getElementById(x);
+fetch("/api/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x?.enabled===true)id("promptLink").hidden=false;}).catch(()=>{});
+const compare=id("compareBox"), slider=id("split");
+const presets=[...document.querySelectorAll("[data-split]")];
+function drawSplit(value){
+  const n=Math.max(0,Math.min(100,Number(value)));
+  slider.value=String(n);
+  slider.setAttribute("aria-valuetext",n+" percent initial view");
+  compare.style.setProperty("--split",n+"%");
+  presets.forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.split)===n)));
+}
+slider.addEventListener("input",()=>drawSplit(slider.value));
+presets.forEach(b=>b.addEventListener("click",()=>drawSplit(b.dataset.split)));
+const steps=[
+["Seed","Start with one generated image","SDXL Base creates the station image. Depth Anything V2 estimates axial depth, which we back-project into a shared 3D point cloud.","seed","Original generated subway station"],
+["Reproject","Move the camera","Project the saved cloud into the next camera pose. A z-buffer chooses the nearest sample; the dark strip is geometry the source view could not see.","reproject","Reprojected station from a translated and rotated camera"],
+["Mask","Mark the newly visible regions","The white mask tells SDXL where it may generate. Existing high-confidence pixels stay protected.","mask","Generation mask with a white unknown strip along the right edge"],
+["Complete","Inpaint the missing pixels","Masked SDXL completes the target view, reinserting known latents during denoising and protecting the known RGB pixels in the result.","complete","Completed target image with generated wall and column in the right-hand gap"],
+["Fuse","Align depth and add new points","Fit the predicted depth on unedited overlap, reject conflicting samples, and merge the surviving points. The image is a render of the expanded world.","fusion","Expanded point cloud rerendered from the target camera"]
+];
+const range=id("stageRange"), buttons=[...document.querySelectorAll("[data-stage]")];
+function selectStage(i){
+  if(!steps[i])return;
+  const [label,title,body,file,alt]=steps[i];
+  const img=id("stageImage");
+  img.src="assets/"+file+".webp";img.alt=alt;
+  id("stageTitle").textContent=title;id("stageInfo").textContent=body;
+  id("stageCaption").textContent="Frame "+String(i+1).padStart(2,"0")+" / 05";
+  range.value=String(i);range.setAttribute("aria-valuetext",label);
+  buttons.forEach(x=>x.setAttribute("aria-pressed",String(Number(x.dataset.stage)===i)));
+}
+buttons.forEach(b=>b.addEventListener("click",()=>selectStage(Number(b.dataset.stage))));
+range.addEventListener("input",()=>selectStage(Number(range.value)));
+id("play").addEventListener("click",async()=>{
+  const video=id("clip");if(video.ended)video.currentTime=0;
+  try{await video.play();video.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest"});}catch{video.focus();}
+});
+</script>
+</body></html>
