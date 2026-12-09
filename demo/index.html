@@ -54,6 +54,7 @@ header{border-bottom:1px solid var(--line)}nav{display:flex;justify-content:spac
 <script>
 "use strict";
 const id=(x)=>document.getElementById(x);
+fetch("/api/world-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x?.enabled)id("hostedPromptLink").hidden=false;}).catch(()=>{});
 fetch("/api/station",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x)id("hostedPromptLink").hidden=false;}).catch(()=>{});
 fetch("/api/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x?.enabled===true)id("promptLink").hidden=false;}).catch(()=>{});
 const compare=id("compareBox"), slider=id("split");

@@ -113,7 +113,17 @@ def build_server(store, static, port=8765):
 
         def do_GET(self):
             path = urlsplit(self.path).path
-            if path == "/api/status":
+            world_mode = getattr(store, "world_mode", False)
+            if world_mode:
+                port = self.server.server_port
+                if self.headers.get("Host") not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
+                    return self.reply(403, {"message": "Use the local preview origin."})
+                if path == "/api/world-status":
+                    return self.reply(200, {"enabled": True, "mode": "world"})
+                if path in {"/generate", "/prompt", "/prompt.html"}:
+                    self.path = "/generate.html"
+                    return super().do_GET()
+            if path == "/api/status" and not world_mode:
                 return self.reply(200, {"enabled": True, "model": DEFAULT_MODEL, "width": 1024, "height": 1024, "steps": 30, "guidance": 7})
             if path.startswith("/api/jobs/"):
                 parts = path.strip("/").split("/")
@@ -121,7 +131,11 @@ def build_server(store, static, port=8765):
                 if job and len(parts) == 3:
                     job.pop("png", None)
                     return self.reply(200, job)
-                if job and parts[3:] == ["image"] and job["state"] == "ready":
+                if job and len(parts) == 4 and world_mode:
+                    image = store.read_asset(parts[2], parts[3])
+                    if image:
+                        return self.reply(200, image, "image/png")
+                if job and parts[3:] == ["image"] and job["state"] == "ready" and not world_mode:
                     return self.reply(200, job["png"], "image/png")
                 return self.reply(404, {"message": "Output not available."})
             if path.startswith("/api/"):
