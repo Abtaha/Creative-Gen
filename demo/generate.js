@@ -39,7 +39,7 @@ form.addEventListener('submit', async (event) => {
     resultUrl = next;
     byId('result').src = next;
     byId('result').alt = 'Your newly generated fictional train station';
-    byId('caption').textContent = 'Generated from your prompt with FLUX.1 Schnell.';
+    byId('caption').textContent = 'Generated from your prompt with FLUX.2 Klein 4B.';
     download.href = next;
     download.download = 'my-station.' + (blob.type === 'image/jpeg' ? 'jpg' : blob.type.split('/')[1]);
     download.hidden = false;

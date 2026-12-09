@@ -1,6 +1,6 @@
 import { experimental_generateImage as generateImage, createGateway } from 'ai';
 
-const MODEL = 'prodia/flux-fast-schnell';
+const MODEL = 'bfl/flux-2-klein-4b';
 const BRANCH = 'preview/station-prompt';
 const INTERVAL = 15_000;
 const WINDOW = 60 * 60 * 1_000;
@@ -54,7 +54,7 @@ export function createHandler({ env = process.env, generate = render, clock = Da
     }
     const token = env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || env.VERCEL_OIDC_TOKEN;
     const enabled = Boolean(token);
-    if (request.method === 'GET') return json({ enabled, model: 'FLUX.1 Schnell' });
+    if (request.method === 'GET') return json({ enabled, model: 'FLUX.2 Klein 4B' });
     if (request.method !== 'POST') return fail('Method not allowed.', 405, { Allow: 'GET, POST' });
     if (!enabled) return fail('The preview does not have model access.', 503);
 

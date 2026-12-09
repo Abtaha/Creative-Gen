@@ -5,6 +5,6 @@ The before/after renders and metric match Figure 3 of the Team 20 write-up; the 
 
 ## Hosted text-to-image preview
 
-The GitHub `preview/station-prompt` branch adds the Vercel-only `/generate` page and a server-side API. It uses FLUX.1 Schnell via AI Gateway (not the original SDXL pipeline) and returns one image per prompt. The endpoint accepts calls only on the named Preview branch with model credentials. Keep Vercel Authentication on for the preview. Per-instance concurrency and rate limits are not a global spend cap; if opening public access later, first add a durable quota and a billing limit. No prompt or result is stored in the app. The existing Python/private SDXL demo and recorded evidence are unchanged.
+The GitHub `preview/station-prompt` branch adds the Vercel-only `/generate` page and a server-side API. It uses FLUX.2 Klein 4B via AI Gateway (not the original SDXL pipeline) and returns one image per prompt. The endpoint accepts calls only on the named Preview branch with model credentials. Keep Vercel Authentication on for the preview. Per-instance concurrency and rate limits are not a global spend cap; if opening public access later, first add a durable quota and a billing limit. No prompt or result is stored in the app. The existing Python/private SDXL demo and recorded evidence are unchanged.
 
 Run `npm ci && npm test` from the repo root. Tests stub the GPU provider; verify a real generation from the protected Vercel preview separately.
