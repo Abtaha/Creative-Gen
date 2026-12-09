@@ -11,8 +11,8 @@ const json = (data, status = 200, more = {}) => Response.json(data, {
 });
 const fail = (message, status, headers) => json({ message }, status, headers);
 
-async function render(prompt, abortSignal, token) {
-  const gateway = createGateway({ apiKey: token });
+async function render(prompt, abortSignal, token, isOidc) {
+  const gateway = createGateway({ apiKey: token, headers: isOidc ? { "ai-gateway-auth-method": "oidc" } : {} });
   const { image } = await generateImage({
     model: gateway.image(MODEL),
     prompt: 'Create a fictional train station image. Follow this creative direction: ' + prompt,
@@ -88,14 +88,15 @@ export function createHandler({ env = process.env, generate = render, clock = Da
     lastByIp.set(ip, now);
     active = true;
     try {
-      const { bytes, mediaType } = await generate(prompt, AbortSignal.timeout(45_000), token);
+      const { bytes, mediaType } = await generate(prompt, AbortSignal.timeout(45_000), token, !env.AI_GATEWAY_API_KEY);
       if (!['image/png', 'image/jpeg', 'image/webp'].includes(mediaType) || !bytes?.byteLength || bytes.byteLength > 4_000_000) {
         return fail('The model did not return a usable image.', 502);
       }
       return new Response(bytes, { headers: {
         'Content-Type': mediaType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
       } });
-    } catch {
+    } catch (error) {
+      console.warn("Station image provider failed", { name: error?.name, status: error?.statusCode, type: error?.type });
       return fail('The image service couldn’t finish this request. Try again in a moment.', 502);
     } finally {
       active = false;
