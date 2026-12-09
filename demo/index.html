@@ -23,7 +23,7 @@ header{border-bottom:1px solid var(--line)}nav{display:flex;justify-content:spac
 <header><nav class="wrap" aria-label="Exhibit"><div class="brand mono"><span class="id">20</span> CreativeGen</div><div class="navlinks mono"><a href="#flythrough">Flythrough</a><a href="#compare">Compare</a><a href="#pipeline">Pipeline</a></div></nav></header>
 <main>
 <section class="hero wrap" id="flythrough">
-<div><div class="mono lime">AIC313 / KAIST / FALL 2026</div><h1>Stations That Never Existed</h1><p>Move through a fictional subway station built from one generated image. See where the 3D world gains geometry, then watch it take on a LEGO-style finish.</p><div class="actions"><a class="button primary" href="#compare">Compare the same view <span aria-hidden="true">↓</span></a><button class="button" id="play" type="button">Play flythrough</button><a class="button" id="promptLink" href="./prompt.html" hidden>Generate from text</a></div></div>
+<div><div class="mono lime">AIC313 / KAIST / FALL 2026</div><h1>Stations That Never Existed</h1><p>Move through a fictional subway station built from one generated image. See where the 3D world gains geometry, then watch it take on a LEGO-style finish.</p><div class="actions"><a class="button primary" href="#compare">Compare the same view <span aria-hidden="true">↓</span></a><button class="button" id="play" type="button">Play flythrough</button><a class="button" id="promptLink" href="./prompt.html" hidden>Generate from text</a><a class="button" id="hostedPromptLink" href="./generate.html" hidden>Generate a station</a></div></div>
 <figure class="videoFrame"><video id="clip" width="1280" height="720" poster="assets/hero.webp" src="assets/lego.mp4" controls playsinline preload="metadata" aria-label="Six-second LEGO-style station flythrough"></video><figcaption class="mono"><span>Procedural LEGO-style render</span><span>6 sec</span></figcaption></figure>
 </section>
 <section class="section" id="compare"><div class="wrap">
@@ -54,6 +54,7 @@ header{border-bottom:1px solid var(--line)}nav{display:flex;justify-content:spac
 <script>
 "use strict";
 const id=(x)=>document.getElementById(x);
+fetch("/api/station",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x)id("hostedPromptLink").hidden=false;}).catch(()=>{});
 fetch("/api/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(x=>{if(x?.enabled===true)id("promptLink").hidden=false;}).catch(()=>{});
 const compare=id("compareBox"), slider=id("split");
 const presets=[...document.querySelectorAll("[data-split]")];

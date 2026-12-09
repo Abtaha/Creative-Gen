@@ -1,0 +1,7 @@
+{
+  "name": "creativegen-station-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test scripts/station-preview.test.mjs"},
+  "dependencies": {"ai": "6.0.344"}
+}
