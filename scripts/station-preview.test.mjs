@@ -43,3 +43,13 @@ test('provider failures return a helpful error without leaking details', async (
   assert.equal(result.status,502);
   assert.doesNotMatch(await result.text(), /private provider error/);
 });
+
+test('Vercel runtime OIDC authenticates without a build-time token', async () => {
+  const handler = createHandler({env:{...env, VERCEL_OIDC_TOKEN:''}, generate:async(_prompt,_signal,token)=>{
+    assert.equal(token, 'runtime-token');
+    return {bytes:image,mediaType:'image/png'};
+  }});
+  const request = req({prompt:'A station'});
+  request.headers.set('x-vercel-oidc-token','runtime-token');
+  assert.equal((await handler(request)).status,200);
+});

@@ -1,4 +1,4 @@
-import { experimental_generateImage as generateImage, gateway } from 'ai';
+import { experimental_generateImage as generateImage, createGateway } from 'ai';
 
 const MODEL = 'prodia/flux-fast-schnell';
 const BRANCH = 'preview/station-prompt';
@@ -11,7 +11,8 @@ const json = (data, status = 200, more = {}) => Response.json(data, {
 });
 const fail = (message, status, headers) => json({ message }, status, headers);
 
-async function render(prompt, abortSignal) {
+async function render(prompt, abortSignal, token) {
+  const gateway = createGateway({ apiKey: token });
   const { image } = await generateImage({
     model: gateway.image(MODEL),
     prompt: 'Create a fictional train station image. Follow this creative direction: ' + prompt,
@@ -51,7 +52,8 @@ export function createHandler({ env = process.env, generate = render, clock = Da
     if (env.VERCEL_ENV !== 'preview' || env.VERCEL_GIT_COMMIT_REF !== BRANCH) {
       return fail('Hosted generation is preview-only.', 404);
     }
-    const enabled = Boolean(env.VERCEL_OIDC_TOKEN || env.AI_GATEWAY_API_KEY);
+    const token = env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || env.VERCEL_OIDC_TOKEN;
+    const enabled = Boolean(token);
     if (request.method === 'GET') return json({ enabled, model: 'FLUX.1 Schnell' });
     if (request.method !== 'POST') return fail('Method not allowed.', 405, { Allow: 'GET, POST' });
     if (!enabled) return fail('The preview does not have model access.', 503);
@@ -86,7 +88,7 @@ export function createHandler({ env = process.env, generate = render, clock = Da
     lastByIp.set(ip, now);
     active = true;
     try {
-      const { bytes, mediaType } = await generate(prompt, AbortSignal.timeout(45_000));
+      const { bytes, mediaType } = await generate(prompt, AbortSignal.timeout(45_000), token);
       if (!['image/png', 'image/jpeg', 'image/webp'].includes(mediaType) || !bytes?.byteLength || bytes.byteLength > 4_000_000) {
         return fail('The model did not return a usable image.', 502);
       }
